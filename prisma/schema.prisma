@@ -1,0 +1,137 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(uuid())
+  username     String        @unique
+  email        String        @unique
+  password     String
+  avatar       String        @default("🦊")
+  xp           Int           @default(0)
+  level        Int           @default(1)
+  streak       Int           @default(0)
+  createdAt    DateTime      @default(now())
+  scans        ScanHistory[]
+  savedArticles String       @default("[]") // JSON array of article IDs
+
+  // Friend System Relations
+  friends          Friend[]         @relation("UserFriends")
+  friendOf         Friend[]         @relation("FriendOfUser")
+  sentRequests     FriendRequest[]  @relation("SentRequests")
+  receivedRequests FriendRequest[]  @relation("ReceivedRequests")
+  sentChallenges   Challenge[]      @relation("ChallengerRelation")
+  receivedChallenges Challenge[]    @relation("InviteeRelation")
+  wonChallenges    Challenge[]      @relation("WinnerRelation")
+  activities       SocialActivity[]
+  notifications    Notification[]
+}
+
+model Article {
+  id        String   @id @default(uuid())
+  title     String
+  content   String   // Stored as JSON string array
+  thumbnail String
+  category  String
+  createdAt DateTime @default(now())
+}
+
+model Quiz {
+  id            String   @id @default(uuid())
+  question      String
+  options       String   // Stored as JSON string array
+  correctAnswer Int
+  xpReward      Int
+}
+
+model Badge {
+  id          String @id @default(uuid())
+  name        String
+  icon        String
+  requirement String
+}
+
+model ScanHistory {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  image      String   // Image file path or base64
+  result     String   // Recyle / Analysis result JSON
+  confidence Float
+  createdAt  DateTime @default(now())
+}
+
+model Friend {
+  id        String   @id @default(uuid())
+  userId    String
+  friendId  String
+  createdAt DateTime @default(now())
+  
+  user   User @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("FriendOfUser", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendId])
+}
+
+model FriendRequest {
+  id         String   @id @default(uuid())
+  senderId   String
+  receiverId String
+  status     String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  createdAt  DateTime @default(now())
+
+  sender   User @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+}
+
+model Challenge {
+  id                 String    @id @default(uuid())
+  challengerId       String
+  inviteeId          String
+  challengeType      String    // XP_RACE, QUIZ_BATTLE, STREAK_CHALLENGE, SCAN_CHALLENGE
+  status             String    @default("PENDING") // PENDING, ACCEPTED, DECLINED, COMPLETED
+  winnerId           String?
+  durationDays       Int       @default(3)
+  targetValue        Int       @default(100)       // Target points/streak or scans to achieve
+  challengerProgress Int       @default(0)
+  inviteeProgress    Int       @default(0)
+  rewardXp           Int       @default(50)
+  createdAt          DateTime  @default(now())
+  expiresAt          DateTime
+
+  challenger User  @relation("ChallengerRelation", fields: [challengerId], references: [id], onDelete: Cascade)
+  invitee    User  @relation("InviteeRelation", fields: [inviteeId], references: [id], onDelete: Cascade)
+  winner     User? @relation("WinnerRelation", fields: [winnerId], references: [id], onDelete: Cascade)
+}
+
+model SocialActivity {
+  id           String   @id @default(uuid())
+  userId       String
+  activityType String   // COMPLETED_QUIZ, LEVELUP, BADGE_UNLOCKED, COMPLETED_CHALLENGE, WASTE_SCANNED
+  details      String
+  points       Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  userId     String
+  type       String   // FRIEND_REQUEST, REQUEST_ACCEPTED, BEAT_XP, CHALLENGE_INVITE, CHALLENGE_COMPLETED, CHALLENGE_DECLINED
+  refId      String?  // References FriendRequest or Challenge id
+  title      String
+  message    String
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+

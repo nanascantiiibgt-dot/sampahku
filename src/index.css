@@ -1,0 +1,600 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght=0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght=400;500;600;700&family=JetBrains+Mono:wght=400;500&display=swap');
+@import "tailwindcss";
+
+/* ==========================================================
+   GLOBAL MINT & FOREST GREEN ECO VARIABLE PALETTE
+   ========================================================== */
+:root {
+  --bg-app: #F6FCF7;            /* Dominan putih tulang (#F6FCF7) */
+  --bg-panel: #ffffff;          /* Pure White for pristine cards in light mode */
+  --bg-panel-secondary: #EDF7F1;/* Inset areas, input fields, lighter mint panels */
+  
+  --primary: #10B981;           /* Primary Emerald Mint brand color */
+  --primary-dark: #0D6E4E;      /* Deep Forest Eco Green brand dark asset */
+  --primary-dark-deep: #064E3B; /* Rich pine shadow */
+  --primary-light: #F0FBF4;     /* Shimmering trans-mint overlay background */
+  --primary-light-border: #D1FAE5;
+  --primary-light-border-active: #A7F3D0;
+  --primary-active: #10B981;
+  --primary-border: #D1FAE5;
+  --bg-app-dark: #081510;
+
+  --text-main: #0B251A;         /* High-contrast crisp charcoal-green for premium readability */
+  --text-body: #2B3D34;         /* Highly readable charcoal body color */
+  --text-muted: #5D7A6E;        /* Soft sage gray-green for metadata / helper labels */
+  --border-color: #E2ECE6;      /* Delicate minty lines for clean, premium grid boundaries */
+  --border-focus: #10B981;
+}
+
+.dark {
+  --bg-app: #081510;            /* Soft dark forest green background, not pitch black */
+  --bg-panel: #0E2219;          /* Deep forest glass card background */
+  --bg-panel-secondary: #122C20;/* Inset areas, list container backdrops, input fields */
+  
+  --primary: #10B981;           /* Vivid luminous Emerald Mint brand accent */
+  --primary-dark: #34D399;      /* Crisp highly dynamic (softened) green for readability on dark backgrounds */
+  --primary-dark-deep: #059669;
+  --primary-light: rgba(16, 185, 129, 0.08); /* Semi-transparent emerald neon bubble background */
+  --primary-light-border: rgba(16, 185, 129, 0.2);
+  --primary-light-border-active: rgba(16, 185, 129, 0.4);
+  --primary-active: #10B981;
+  --primary-border: rgba(16, 185, 129, 0.15);
+  --bg-app-dark: #081510;
+  
+  --text-main: #ECFDF5;         /* Crisp pristine white for contrast on header texts */
+  --text-body: #D1FAE5;         /* Highly readable soft slate gray-white body text */
+  --text-muted: #8FABA0;        /* Beautiful soft sage for secondary metadata and icons */
+  --border-color: #1A3E2F;      /* Unified forest green glowing border outlines */
+  --border-focus: #10B981;
+}
+
+/* ==========================================================
+   TAILWIND UTILITY THEMATIC CUSTOMIZATION (TAILWIND v4)
+   ========================================================== */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --animate-float-slow: float-slow 6s ease-in-out infinite;
+  --animate-float-medium: float-medium 4s ease-in-out infinite;
+  --animate-float-fast: float-fast 3s ease-in-out infinite;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  /* Custom theme mapped colors from root variables */
+  --color-eco-primary: var(--primary);
+  --color-eco-dark: var(--primary-dark);
+  --color-eco-dark-deep: var(--primary-dark-deep);
+  --color-eco-light: var(--primary-light);
+  --color-eco-light-border: var(--primary-light-border);
+  --color-eco-light-border-active: var(--primary-light-border-active);
+  --color-eco-active: var(--primary-active);
+  --color-eco-border: var(--border-color);
+  
+  --color-eco-text-main: var(--text-main);
+  --color-eco-text-body: var(--text-body);
+  --color-eco-text-muted: var(--text-muted);
+  --color-eco-bg: var(--bg-app);
+  --color-eco-panel: var(--bg-panel);
+  --color-eco-panel-sec: var(--bg-panel-secondary);
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+/* ==========================================================
+   SMOOTH TRANSITIONS & MICRO-INTERACTIONS
+   ========================================================== */
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Better focus rings for accessibility but clean design */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+html, body, #root, #sampahku-applet, 
+.section, section, header, footer, 
+.card, .glass, .glass-dark, .glass-green, 
+.glass-nav-top, .glass-nav-top-dark, 
+.glass-nav-scrolled, .glass-nav-scrolled-dark,
+button, input, select, textarea, label,
+div, span, p, h1, h2, h3, h4, h5, h6,
+a, li, ul, ol, table, thead, tbody, tr, th, td,
+svg, path,
+#auth-modal-overlay, #auth-modal-overlay *,
+#dashboard-modal-overlay, #dashboard-modal-overlay * {
+  transition: background-color 350ms cubic-bezier(0.4, 0, 0.2, 1), 
+              border-color 350ms cubic-bezier(0.4, 0, 0.2, 1), 
+              color 350ms cubic-bezier(0.4, 0, 0.2, 1), 
+              box-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1), 
+              text-shadow 350ms cubic-bezier(0.4, 0, 0.2, 1), 
+              fill 350ms cubic-bezier(0.4, 0, 0.2, 1), 
+              stroke 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Custom keyframes */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(2deg); }
+}
+
+@keyframes float-medium {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(-1deg); }
+}
+
+@keyframes float-fast {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Custom card/panel boundaries with premium soft design */
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  box-shadow: 
+    0 4px 18px -2px rgba(4, 59, 37, 0.02), 
+    0 2px 8px -3px rgba(0, 0, 0, 0.02);
+}
+
+.dark .card {
+  background: var(--bg-panel) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 
+    0 12px 32px -10px rgba(0, 0, 0, 0.5),
+    0 0 15px rgba(16, 185, 129, 0.03),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Custom glassmorphism helpers */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+  box-shadow: 
+    0 8px 25px -10px rgba(16, 185, 129, 0.03), 
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark .glass {
+  background: var(--bg-panel) !important;
+  backdrop-filter: blur(25px) !important;
+  -webkit-backdrop-filter: blur(25px) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 
+    0 12px 30px -10px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(16, 185, 129, 0.04),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+.glass-dark {
+  background: rgba(14, 34, 25, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  box-shadow: 
+    0 10px 30px -10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.dark .glass-dark {
+  background: var(--bg-panel) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: 
+    0 12px 32px -10px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(16, 185, 129, 0.03),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+.glass-green {
+  background: rgba(240, 253, 244, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(16, 185, 129, 0.12);
+  box-shadow: 
+    0 8px 24px -10px rgba(16, 185, 129, 0.03);
+}
+
+.dark .glass-green {
+  background: var(--bg-panel-secondary) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: 
+    0 10px 28px -10px rgba(0, 0, 0, 0.45),
+    0 0 15px rgba(16, 185, 129, 0.02) !important;
+}
+
+/* Dedicated micro-designed Floating Navbar Glassmorphism */
+.glass-nav-top {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 
+    0 12px 36px -12px rgba(16, 185, 129, 0.03),
+    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.8);
+}
+
+.glass-nav-top-dark {
+  background: rgba(12, 22, 19, 0.45) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(0, 255, 136, 0.2) !important;
+  box-shadow: 
+    0 12px 40px -12px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(0, 255, 136, 0.08),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.glass-nav-scrolled {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 
+    0 16px 40px -14px rgba(16, 185, 129, 0.06),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-nav-scrolled-dark {
+  background: rgba(12, 22, 19, 0.68) !important;
+  backdrop-filter: blur(28px) !important;
+  -webkit-backdrop-filter: blur(28px) !important;
+  border: 1px solid rgba(0, 255, 136, 0.28) !important;
+  box-shadow: 
+    0 16px 45px -14px rgba(0, 0, 0, 0.88),
+    0 0 35px rgba(0, 255, 136, 0.15),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Duolingo style button shadow */
+.btn-duo-primary {
+  position: relative;
+  transition: all 0.15s ease;
+  transform: translateY(0);
+}
+
+.btn-duo-primary:active {
+  transform: translateY(3px);
+}
+
+/* Hide scrollbar but keep scroll functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* ==========================================================
+   ROBUST AND HIGH-CONTRAST GLOBAL DARK/LIGHT MODE OVERRIDES
+   Preserves all SVGs, SVG paths, and interactive illustrations
+   ========================================================== */
+
+/* Dynamic Backgrounds */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-stone-50,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-gray-50,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-zinc-50,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-slate-50,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-stone-950,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-gray-950,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-zinc-950,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-slate-950,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-theme-app,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-stone-50"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-slate-50"] {
+  background-color: var(--bg-app) !important;
+}
+
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-white,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-stone-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-gray-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-zinc-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-slate-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-theme-panel,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-white"] {
+  background-color: var(--bg-panel) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-stone-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-stone-150,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-gray-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-gray-150,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-zinc-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-slate-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-theme-secondary,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-stone-100"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-gray-100"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-slate-100"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-zinc-100"] {
+  background-color: var(--bg-panel-secondary) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+/* Hardcoded Light Gradients Clean Up for Dark Mode */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-gradient-to-r"][class*="from-emerald-50"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-gradient-to-r"][class*="from-amber-50"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-gradient-to-r"][class*="from-green-50"] {
+  background-image: none !important;
+  background-color: var(--bg-panel-secondary) !important;
+}
+
+/* Dynamic Heading / Bold High-Contrast Texts */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-950,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-850,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-800,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-gray-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-gray-800,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-zinc-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-zinc-800,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-slate-900,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-slate-800,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-black,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-theme-main,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-stone-9"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-gray-9"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-slate-9"] {
+  color: var(--text-main) !important;
+}
+
+/* Dynamic Body / Primary Content Texts */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-750,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-700,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-650,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-600,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-gray-700,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-gray-600,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-zinc-700,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-zinc-600,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-slate-700,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-slate-600,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-theme-body,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-stone-6"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-stone-7"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-gray-6"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-gray-7"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-slate-6"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-slate-7"] {
+  color: var(--text-body) !important;
+}
+
+/* Dynamic Muted Texts / Helper Captions */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-500,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-400,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-stone-350,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-gray-500,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-gray-400,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-zinc-500,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-zinc-400,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-slate-500,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-slate-400,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-theme-muted,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-stone-4"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-stone-5"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-gray-4"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-gray-5"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-slate-4"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-slate-5"] {
+  color: var(--text-muted) !important;
+}
+
+/* Dynamic Borders */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-stone-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-stone-200,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-stone-250,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-stone-300,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-gray-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-gray-150,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-gray-200,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-zinc-200,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-slate-200,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="border-stone-2"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="border-gray-2"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="border-slate-2"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-theme {
+  border-color: var(--border-color) !important;
+}
+
+/* Dynamic Green Accents with Luminous Glows */
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-emerald-50,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-green-50,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-emerald-5"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="bg-green-5"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .bg-theme-primary-light {
+  background-color: var(--primary-light) !important;
+}
+
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-emerald-700,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-emerald-800,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-green-700,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-green-800,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-emerald-7"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-emerald-8"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-green-7"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="text-green-8"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .text-theme-primary-dark {
+  color: var(--primary-dark) !important;
+}
+
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-emerald-100,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-green-200,
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="border-emerald-1"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) [class*="border-green-2"],
+.dark :not(svg):not(#hero-interactive-illustration):not(#hero-interactive-illustration *):not(.keep-light):not(.keep-light *) .border-theme-primary-light {
+  border-color: var(--primary-light-border) !important;
+}
+
+/* AI Eco-Tech Futuristic Luminous Glowing FX and Emission Overrides */
+.dark h1 [class*="text-emerald"], 
+.dark h1 [class*="text-green"],
+.dark h2 [class*="text-emerald"], 
+.dark h2 [class*="text-green"],
+.dark h3 [class*="text-emerald"], 
+.dark h3 [class*="text-green"],
+.dark .text-emerald-500.font-extrabold,
+.dark .text-green-500.font-extrabold,
+.dark .text-emerald-400.font-black,
+.dark .text-green-400.font-black,
+.dark [class*="text-emerald-600"],
+.dark [class*="text-emerald-500"],
+.dark [class*="text-emerald-450"] {
+  color: var(--primary-dark) !important;
+  text-shadow: 0 0 5px rgba(52, 211, 153, 0.25) !important;
+}
+
+/* Luminous glowing active buttons and interactive modules */
+.dark .bg-emerald-500,
+.dark .bg-green-500,
+.dark .bg-emerald-600,
+.dark .bg-green-600 {
+  background-color: #10B981 !important;
+  box-shadow: 
+    0 4px 12px rgba(16, 185, 129, 0.18) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.dark .bg-emerald-500:hover,
+.dark .bg-green-500:hover,
+.dark .bg-emerald-600:hover,
+.dark .bg-green-600:hover {
+  background-color: #34D399 !important;
+  color: #081510 !important;
+  box-shadow: 
+    0 8px 20px -2px rgba(16, 185, 129, 0.25) !important;
+}
+
+.dark .to-emerald-500,
+.dark .to-green-500 {
+  --tw-gradient-to: #10B981 !important;
+}
+
+.dark .from-emerald-500,
+.dark .from-green-500 {
+  --tw-gradient-from: #10B981 !important;
+}
+
+/* Form placeholders styling */
+.dark ::placeholder,
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.8 !important;
+}
+
+/* Group hover neon colors */
+.dark .group:hover [class*="group-hover:text-emerald"],
+.dark .group:hover [class*="group-hover:text-amber"] {
+  color: var(--primary-dark) !important;
+}
+
+/* ==========================================================
+   HIGH-FIDELITY DASHBOARD MODAL DARK THEME ADAPTATION
+   ========================================================== */
+.dark #dashboard-modal-overlay [class*="bg-stone-5"] {
+  background-color: var(--bg-app) !important;
+}
+.dark #dashboard-modal-overlay [class*="bg-white"] {
+  background-color: var(--bg-panel) !important;
+}
+.dark #dashboard-modal-overlay .bg-stone-100 {
+  background-color: var(--bg-panel-secondary) !important;
+}
+.dark #dashboard-modal-overlay .bg-stone-150 {
+  background-color: var(--bg-panel-secondary) !important;
+}
+.dark #dashboard-modal-overlay .border-stone-200,
+.dark #dashboard-modal-overlay .border-stone-250,
+.dark #dashboard-modal-overlay .border-stone-150,
+.dark #dashboard-modal-overlay .border-rose-150,
+.dark #dashboard-modal-overlay .border-amber-100,
+.dark #dashboard-modal-overlay .border-r,
+.dark #dashboard-modal-overlay .border-l,
+.dark #dashboard-modal-overlay .border-t,
+.dark #dashboard-modal-overlay .border-b,
+.dark #dashboard-modal-overlay .border {
+  border-color: var(--border-color) !important;
+}
+
+/* Forms, input fields, selects, and textareas inside modals */
+.dark #dashboard-modal-overlay input,
+.dark #dashboard-modal-overlay textarea,
+.dark #dashboard-modal-overlay select {
+  background-color: var(--bg-panel-secondary) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+.dark #dashboard-modal-overlay input::placeholder,
+.dark #dashboard-modal-overlay textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.8;
+}
+
+/* Maintain purple active status elements inside modal */
+.dark #dashboard-modal-overlay .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.15) !important;
+  color: #c084fc !important;
+}
+.dark #dashboard-modal-overlay .text-purple-800 {
+  color: #c084fc !important;
+}
+
+/* ==========================================================
+   HIGH-FIDELITY AUTH MODAL DARK THEME ADAPTATION
+   ========================================================== */
+.dark #auth-modal-overlay [class*="bg-stone-5"] {
+  background-color: var(--bg-app) !important;
+}
+.dark #auth-modal-overlay [class*="bg-white"] {
+  background-color: var(--bg-panel) !important;
+}
+.dark #auth-modal-overlay .bg-stone-55 {
+  background-color: var(--bg-panel-secondary) !important;
+}
+.dark #auth-modal-overlay .bg-stone-50 {
+  background-color: var(--bg-panel-secondary) !important;
+}
+.dark #auth-modal-overlay .border-stone-250,
+.dark #auth-modal-overlay .border-stone-200,
+.dark #auth-modal-overlay .border {
+  border-color: var(--border-color) !important;
+}
+.dark #auth-modal-overlay input {
+  background-color: var(--bg-panel-secondary) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+.dark #auth-modal-overlay input::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.8;
+}

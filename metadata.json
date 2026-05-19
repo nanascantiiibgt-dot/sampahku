@@ -1,0 +1,11 @@
+{
+  "name": "SampahKu",
+  "description": "A modern, playful eco-education landing page with an interactive AI trash scanner, gamified eco-quizzes, and a crowd-sourced leaderboard.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API",
+    "AI Trash Scanner",
+    "Eco Quiz Gamification",
+    "Education Hub"
+  ]
+}

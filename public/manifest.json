@@ -1,0 +1,47 @@
+{
+  "name": "SampahKu - Edukasi Kelola Sampah",
+  "short_name": "SampahKu",
+  "description": "Belajar Kelola Sampah Jadi Lebih Seru dengan AI Scanner, Kuis Interaktif, dan Klasemen Komunitas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#18C37E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Edukasi",
+      "short_name": "Edukasi",
+      "description": "Baca artikel edukasi pilah sampah",
+      "url": "/#edukasi",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "AI Scanner",
+      "short_name": "Scanner",
+      "description": "Scan sampah menggunakan AI",
+      "url": "/#scanner",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Kuis Berhadiah",
+      "short_name": "Kuis",
+      "description": "Mainkan kuis kumpulkan poin",
+      "url": "/#kuis",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "192x192", "type": "image/svg+xml" }]
+    }
+  ]
+}
