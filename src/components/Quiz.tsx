@@ -254,7 +254,7 @@ export default function Quiz({ onAddPoints, apiQuizzes }: QuizProps) {
           <span className="text-xs font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider bg-emerald-50 dark:bg-emerald-950/40 py-1.5 px-4 rounded-full border border-emerald-100 dark:border-emerald-900/40">
             Kuis Misi Interaktif
           </span>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-stone-800 dark:text-stone-100 mt-4 mb-5">
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-neutral-800 dark:text-neutral-800 mt-4 mb-5">
             Petualangan Ekologi Literasi <br />
             <span className="text-emerald-500">Uji Batas Pengetahuanmu!</span>
           </h2>
@@ -286,7 +286,7 @@ export default function Quiz({ onAddPoints, apiQuizzes }: QuizProps) {
                   <Brain size={36} className="stroke-[2.2]" />
                 </motion.div>
 
-                <h3 className="font-display font-black text-2xl text-stone-800 dark:text-stone-100 mb-3">
+                <h3 className="font-display font-black text-2xl text-neutral-800 dark:text-neutral-800 mb-3">
                   Siap Meluncur ke Arena Ekologi?
                 </h3>
                 <p className="text-stone-500 dark:text-stone-400 text-sm max-w-md leading-relaxed mb-8">
@@ -502,7 +502,7 @@ export default function Quiz({ onAddPoints, apiQuizzes }: QuizProps) {
                         );
                       })()}
 
-                      <h3 className="font-display font-black text-lg sm:text-xl text-stone-800 dark:text-stone-100 mb-6 leading-snug">
+                      <h3 className="font-display font-black text-lg sm:text-xl text-neutral-800 dark:text-neutral-800 mb-6 leading-snug">
                         {currentQ ? currentQ.question : ""}
                       </h3>
 
@@ -681,7 +681,7 @@ export default function Quiz({ onAddPoints, apiQuizzes }: QuizProps) {
                 <Star size={16} fill="currentColor" className="absolute top-2 right-2 text-amber-500" />
               </div>
 
-              <h3 className="font-display font-black text-2xl text-stone-800 dark:text-stone-100 mb-2">
+              <h3 className="font-display font-black text-2xl text-neutral-800 dark:text-neutral-800 mb-2">
                 Selamat, Misi Selesai Total! 🎉
               </h3>
               <p className="text-stone-500 dark:text-stone-400 text-sm max-w-md leading-relaxed mb-8">
@@ -729,7 +729,7 @@ export default function Quiz({ onAddPoints, apiQuizzes }: QuizProps) {
                 <XCircle size={36} className="stroke-[2.2]" />
               </div>
 
-              <h3 className="font-display font-black text-2.5xl text-stone-800 dark:text-stone-100 mb-2">
+              <h3 className="font-display font-black text-2.5xl text-neutral-800 dark:text-neutral-800 mb-2">
                 Sayang Sekali, Nyawa Habis!
               </h3>
               <p className="text-stone-500 dark:text-stone-400 text-sm max-w-md leading-relaxed mb-8">

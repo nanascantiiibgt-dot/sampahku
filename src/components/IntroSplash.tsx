@@ -7,7 +7,11 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, ChevronRight, Volume2, LogIn, Mail, Lock, User, ShieldCheck, ArrowLeft, RefreshCw } from 'lucide-react';
 import { playCutePop, playSuccessChirp, playFailureBuzzer } from '../lib/audioService';
-import { registerUser, loginUser, getGoogleAuthUrl, UserSession } from '../services/apiService';
+import { registerUser, loginUser, UserSession } from '../services/apiService';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import UserAvatar from './UserAvatar';
+import { auth, db } from '../lib/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 interface IntroSplashProps {
   authToken: string | null;
@@ -39,42 +43,51 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
     if (phase !== 'loading') return;
 
     let currentVal = 0;
+    // Faster simulation if user is already authenticated
+    const stepInterval = currentUser ? 40 : 60;
+    
     const interval = setInterval(() => {
-      // Add random progress for natural feel
-      const jump = Math.floor(Math.random() * 14) + 6;
+      // More aggressive jumps
+      const jump = Math.floor(Math.random() * 20) + 12;
       currentVal += jump;
 
       if (currentVal >= 33 && currentVal < 66) {
-        setLoadingText('Memuat model AI scanner...');
+        setLoadingText('Memuat modul AI scanner...');
       } else if (currentVal >= 66 && currentVal < 90) {
-        setLoadingText('Menghubungkan jaringan lestari...');
+        setLoadingText('Sinkronisasi data awan...');
       } else if (currentVal >= 90) {
-        setLoadingText('Menyiapkan panggung kuis...');
+        setLoadingText('Menyiapkan dashboard...');
       }
 
       if (currentVal >= 100) {
         currentVal = 100;
         setProgress(100);
         clearInterval(interval);
-        // Automatically switch to 'ready' phase shortly after completion
+        
         setTimeout(() => {
           playCutePop();
           setPhase('ready');
-        }, 600);
+        }, 300);
       } else {
         setProgress(currentVal);
       }
-    }, 120);
+    }, stepInterval);
 
     return () => clearInterval(interval);
-  }, [phase]);
+  }, [phase, currentUser]);
 
   const handleStartLogic = () => {
     playCutePop();
-    // Do not auto-login or bypass the auth page automatically.
-    // Transition to the Glassmorphism Auth Menu to let the user choose explicitly.
-    setPhase('auth');
-    setAuthMode('options');
+    if (currentUser) {
+      // If already logged in, bypass auth menu
+      setHasStarted(true);
+      setTimeout(() => {
+        onComplete();
+      }, 600);
+    } else {
+      setPhase('auth');
+      setAuthMode('options');
+    }
   };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -145,23 +158,44 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
     setLoading(true);
     setAlertMsg(null);
     try {
-      const { url } = await getGoogleAuthUrl();
-      const width = 580;
-      const height = 680;
-      const left = window.innerWidth / 2 - width / 2;
-      const top = window.innerHeight / 2 - height / 2;
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const firebaseUser = result.user;
       
-      const popup = window.open(
-        url, 
-        'sampahku_google_auth', 
-        `width=${width},height=${height},top=${top},left=${left}`
-      );
-
-      if (!popup) {
-        setAlertMsg({ type: 'error', text: "Popup terblokir! Silakan izinkan popup untuk lanjut login via Google." });
+      const userDoc = await getDoc(doc(db, "users", firebaseUser.uid));
+      let userData: UserSession;
+      
+      if (!userDoc.exists()) {
+        userData = {
+          id: firebaseUser.uid,
+          username: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || "Sobat Hijau",
+          email: firebaseUser.email || "",
+          avatar: firebaseUser.photoURL || "🦊",
+          xp: 0,
+          level: 1,
+          streak: 0,
+          createdAt: new Date().toISOString(),
+          savedArticles: "[]"
+        };
+        await setDoc(doc(db, "users", firebaseUser.uid), userData);
+      } else {
+        userData = userDoc.data() as UserSession;
       }
+      
+      const token = await firebaseUser.getIdToken();
+      playSuccessChirp();
+      setAlertMsg({ type: 'success', text: "Masuk via Google sukses!" });
+      
+      setTimeout(() => {
+        onAuthSuccess(token, userData);
+        setHasStarted(true);
+        setTimeout(() => {
+          onComplete();
+        }, 600);
+      }, 1000);
     } catch (err: any) {
-      setAlertMsg({ type: 'error', text: err.message || "Gagal memulai login Google" });
+      console.error("Google Login Error:", err);
+      setAlertMsg({ type: 'error', text: err.message || "Gagal login via Google" });
     } finally {
       setLoading(false);
     }
@@ -451,25 +485,30 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
                               className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3.5 px-4 rounded-2xl flex items-center justify-between transition active:scale-98 cursor-pointer text-xs shadow-md border-b-4 border-emerald-700 font-display"
                             >
                               <div className="flex items-center gap-2">
-                                <span className="text-sm bg-white/20 p-1 rounded-lg line-none leading-none">{currentUser.avatar || '🌱'}</span>
+                                <UserAvatar avatar={currentUser.avatar} size="xs" className="bg-white/20 p-1 rounded-lg" />
                                 <span>Lanjutkan sebagai {currentUser.username}</span>
                               </div>
                               <ChevronRight size={14} className="animate-pulse" />
                             </button>
                           )}
 
-                          {/* Social Google Login Button - Temporarily Disabled for Maintenance */}
-                          <div className="w-full p-3.5 bg-stone-100 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700 rounded-2xl flex flex-col items-center gap-2 text-center opacity-80 select-none">
-                             <div className="size-8 bg-white dark:bg-stone-800 rounded-lg flex items-center justify-center shadow-xs border border-stone-100 dark:border-stone-700">
-                                <svg className="size-4 grayscale opacity-40" viewBox="0 0 24 24">
+                          {/* Social Google Login Button */}
+                          <button
+                            type="button"
+                            onClick={handleGoogleLogin}
+                            disabled={loading}
+                            className="w-full bg-white dark:bg-stone-900 border-2 border-stone-200 dark:border-stone-800 hover:border-emerald-500 text-stone-700 dark:text-stone-200 font-extrabold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 transition active:scale-98 cursor-pointer text-xs shadow-3xs"
+                          >
+                             <div className="size-5 flex items-center justify-center">
+                                <svg className="size-4.5" viewBox="0 0 24 24">
                                   <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.92h6.58a5.63 5.63 0 0 1-2.44 3.7v3.08h3.94c2.31-2.13 3.66-5.27 3.66-8.63z" />
                                   <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.93-3.08c-1.12.75-2.54 1.19-4 1.19-3.08 0-5.69-2.08-6.62-4.88H1.36v3.18A12 12 0 0 0 12 24z" />
                                   <path fill="#FBBC05" d="M5.38 14.32a7.16 7.16 0 0 1 0-2.64V8.5H1.36a12 12 0 0 0 0 7l4.02-3.18z" />
                                   <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.36 8.5l4.02 3.18c.93-2.8 3.54-4.93 6.62-4.93z" />
                                 </svg>
                              </div>
-                             <span className="text-[10px] font-black text-stone-500 dark:text-stone-400 uppercase tracking-tight">Login Google sedang maintenance</span>
-                          </div>
+                             <span>Lanjut dengan Google</span>
+                          </button>
 
                           {/* Email LogIn option */}
                           <button

@@ -10,89 +10,38 @@ import { UserSession } from '../services/apiService';
 import { 
   BookOpen, Award, CheckCircle2, Star, Clock, Trophy, ArrowRight, X, 
   ChevronRight, Bookmark, Sparkles, Trash2, Leaf, Palette, Search, 
-  Cpu, RefreshCw, AlertCircle, HelpCircle, Check, Play
+  Cpu, RefreshCw, AlertCircle, HelpCircle, Check, Play,
+  Globe, Shield, Heart, Waves, Shirt, Zap, Flame
 } from 'lucide-react';
 import { playCutePop, playSuccessChirp } from '../lib/audioService';
 import { getArticlesFromDb, postArticleToDb, generateAiArticle, toggleSaveArticleInDb } from '../services/apiService';
+import { ALL_SEED_ARTICLES } from '../data/articles';
 
-const INITIAL_ARTICLES: Article[] = [
-  {
-    id: 'art_1',
-    title: 'Mengenal Prinsip Modern 3R (Reduce, Reuse, Recycle)',
-    category: 'Dasar',
-    difficulty: 'Pemula',
-    readTime: '3 Menit',
-    points: 40,
-    iconName: '♻️',
-    summary: 'Fondasi utama pengelolaan sampah modern untuk membatasi limbah rumah tangga sehari-hari secara sistematis.',
-    content: [
-      'Konsep 3R adalah pilar nomor satu pelestarian bumi. Reduce bermakna meminimalkan potensi tumpukan sampah sejak awal—seperti membeli sabun curah, mengabaikan plastik pembungkus belanjaan ganda, atau menolak amplop fisik jika tersedia versi e-mail.',
-      'Reuse bermakna memperpanjang siklus hidup sebuah benda sebelum dilabeli sampah. Botol bekas selai kaca dikeruk bersih untuk stoples bumbu dapur, atau pakaian kaos katun sisa perca diubah fungsional menjadi lap dapur serat penyerap air.',
-      'Recycle berada di urutan terendah dari ketiganya—ini adalah peremasan atau pelelehan material sintetis menjadi produk sekunder di pabrik. Kertas bekas dilumatkan menjadi bubur karton abu-abu baru, atau botol plastik jernih disulap menjadi benang polyester tekstil baju olahraga.',
-      'Dengan mengikuti rantai tindakan ini dengan disiplin, kita mengompres pembuangan gas metana harian di TPA hingga 60% dan melestarikan cadangan minyak bumi mentah!'
-    ],
-    isCompleted: false
-  },
-  {
-    id: 'art_2',
-    title: 'Bahaya Laten Mikroplastik di Laut dan Tubuh Kita',
-    category: 'Plastik',
-    difficulty: 'Menengah',
-    readTime: '4 Menit',
-    points: 50,
-    iconName: '🥤',
-    summary: 'Bagaimana tas belanja dan botol plastik yang terbuang terpecah menjadi butiran siluman yang mengancam sirkulasi biota laut dan organ manusia.',
-    content: [
-      'Plastik sintetis tidak pernah benar-benar hancur menyuburkan tanah rimbun. Mereka mengalami fotodegradasi oleh panas terik matahari dan empasan arus ombak laut masif, mencerai-beraikan strukturnya menjadi partikel mungil di bawah 5 milimeter yang dinamai Mikroplastik.',
-      'Biota laut kerdil seperti udang krill, ikan tongkol, hingga mamalia paus besar kerap salah mengira mikroplastik berkilau ini sebagai makanan plankton alami. Akibatnya, racun plastik bersirkulasi di sepanjang piramida rantai makanan lokal.',
-      'Studi terbaru mengonfirmasi mikroplastik kini ikut ditemukan di dalam pembuluh darah, paru-paru, hingga ari-ari plasenta manusia akibat kita memakan garam meja kotor, seafood terkontaminasi, atau menghirup debu mikro sintetik.',
-      'Langkah taktis kita: kurangi pemakaian plastik sekali pakai (kresek, sedotan, styrofoam), serahkan botol PET jernih ke mesin pengumpul digital (vending sampah), dan dukung kebijakan regulasi bebas plastik di kotamu!'
-    ],
-    isCompleted: false
-  },
-  {
-    id: 'art_3',
-    title: 'Mengompos Sampah Organik Dapur Tanpa Bau & Ribet',
-    category: 'Kompos',
-    difficulty: 'Ahli',
-    readTime: '5 Menit',
-    points: 60,
-    iconName: '🪱',
-    summary: 'Ubah sisa sayuran basah dan kulit buah segar menjadi pupuk kaya nutrisi tinggi untuk menjaga sirkulasi unsur hara kebun rumah tangga.',
-    content: [
-      'Hampir 50% limbah rumah tangga adalah sampah organik sisa makanan. Membiarkannya membusuk begitu saja dalam kantong plastik tertutup di TPA memicu pelepasan gas metana penyebab efek rumah kaca.',
-      'Mengompos sebenarnya sangat mudah dan tidak berbau jika Anda memahami Formula Keseimbangan Unsur Hara Hijau dan Cokelat. Unsur Hijau (nitrogen tinggi) berupa potongan sisa sayur, daun hijau segar, ampas kopi pagi.',
-      'Unsur Cokelat (karbon tinggi) berupa robekan kardus cokelat polos kering, serbuk gergaji kayu, sekam padi, atau dedaunan kering yang berguguran di halaman.',
-      'Campur kedua komponen dengan rasio 1 bagian Unsur Hijau banding 2 bagian Unsur Cokelat ke dalam wadah komposter berpori udara. Berikan sedikit air agar lembap seperti spons peras, lalu aduk teratur seminggu sekali. Dalam 4-6 minggu, jadilah humus subur berbau tanah natural hutan hujan!'
-    ],
-    isCompleted: false
-  },
-  {
-    id: 'art_4',
-    title: 'Upcycling: Kreasi Kerajinan Daur Ulang Estetik',
-    category: 'Kreasi',
-    difficulty: 'Pemula',
-    readTime: '3 Menit',
-    points: 45,
-    iconName: '🎨',
-    summary: 'Mengubah limbah kardus tebal dan kain sisa perca pakaian menjadi barang pajangan bernilai seni dan fungsional tinggi.',
-    content: [
-      'Berbeda dari daur ulang biasa (recycling) yang umumnya menurunkan nilai material, Upcycling bertujuan meningkatkan nilai estetika hiasan dan fungsional benda limbah tersebut.',
-      'Contohnya, sisa potongan kain perca katun dari penjahit baju dapat ditenun rapi menjadi kesed kaki dekoratif bergradasi warna bohemian-chic yang sangat digemari pasar dekor ruang.',
-      'Palet kayu palet bekas gudang semen bisa diampelas mulus, dipernis mengilap, lalu dirakit kokoh menjadi rak gantung buku dinding berpola serat kayu rustik estetis.',
-      'Mari latih kreativitasmu! Sebelum melempar kaleng makanan aluminium atau karton susu tebal ke tempat sampah, pikirkan peluang kreasi kerajinan estetik apa yang bisa kamu wujudkan bersama adik atau sahabat di akhir pekan.'
-    ],
-    isCompleted: false
-  }
-];
+const INITIAL_ARTICLES: Article[] = ALL_SEED_ARTICLES;
+
+// Lucide placeholder coin icon since Coins can be built/imported safely
+const Coins = ({ size, className }: { size: number; className?: string }) => {
+  return <Award size={size} className={className} />;
+};
 
 const CATEGORY_DETAILS: Record<string, { label: string; icon: any; color: string; desc: string }> = {
-  'Semua': { label: 'Semua Modul', icon: Sparkles, color: 'text-emerald-400', desc: 'Akses seluruh pustaka ilmu lingkungan.' },
-  'Disimpan': { label: 'Tersimpan', icon: Bookmark, color: 'text-rose-400', desc: 'Koleksi artikel favorit yang Anda simpan.' },
-  'Dasar': { label: 'Edukasi Dasar', icon: BookOpen, color: 'text-blue-400', desc: 'Pondasi umum penyelamatan lingkungan & kelola domestik.' },
-  'Plastik': { label: 'Bahaya Plastik', icon: Trash2, color: 'text-pink-400', desc: 'Tips kurangi sampah plastik keras & ancaman toksik mikroplastik.' },
-  'Kompos': { label: 'Kompos Mandiri', icon: Leaf, color: 'text-amber-400', desc: 'Tutorial daur hara organik tanpa repot & tanpa bau busuk.' },
-  'Kreasi': { label: 'DIY & Upcycling', icon: Palette, color: 'text-violet-400', desc: 'Inspirasi kerajinan tangan fungsional dari bahan daur ulang.' }
+  'Semua': { label: 'Semua Modul', icon: Sparkles, color: 'text-emerald-500', desc: 'Akses seluruh pustaka ilmu lingkungan.' },
+  'Disimpan': { label: 'Tersimpan', icon: Bookmark, color: 'text-rose-500', desc: 'Koleksi artikel favorit yang Anda simpan.' },
+  'Sampah Plastik': { label: 'Sampah Plastik', icon: Trash2, color: 'text-pink-500', desc: 'Analisis zat aditif toksik dan bahaya laten mikroplastik.' },
+  'Daur Ulang': { label: 'Daur Ulang', icon: Palette, color: 'text-purple-500', desc: 'Inspirasi daur ulang kaca dan upcycling fungsional.' },
+  'Kompos': { label: 'Kompos', icon: Leaf, color: 'text-amber-500', desc: 'Kelola limbah hara organik dapur tanpa bau busuk.' },
+  'Eco Lifestyle': { label: 'Eco Lifestyle', icon: Heart, color: 'text-teal-500', desc: 'Pondasi umum gaya hidup rukun lestari alam luas.' },
+  'Pemanasan Global': { label: 'Pemanasan Global', icon: Globe, color: 'text-red-500', desc: 'Suhu ekstrem bumi akibat pelepasan emisi karbon.' },
+  'Bank Sampah': { label: 'Bank Sampah', icon: Coins, color: 'text-indigo-505', desc: 'Mekanisme menabung sampah kering bernilai saldo.' },
+  'Energi Terbarukan': { label: 'Energi Terbarukan', icon: Zap, color: 'text-orange-500', desc: 'Daya kinetik angin, turbin panel, dan biogas gas.' },
+  'Polusi Laut': { label: 'Polusi Laut', icon: Waves, color: 'text-blue-500', desc: 'Penyelamatan samudra dan ekosistem terumbu pesisir.' },
+  'Fast Fashion': { label: 'Fast Fashion', icon: Shirt, color: 'text-cyan-500', desc: 'Garmen murah pembawa sisa serat poliester tak terurai.' },
+  'Sampah Elektronik': { label: 'Sampah Elektronik', icon: Cpu, color: 'text-indigo-650', desc: 'Kandungan logam berat timbal berbahaya baterai gawai.' },
+  'Reduce Reuse Recycle': { label: 'Reduce Reuse Recycle', icon: RefreshCw, color: 'text-green-500', desc: 'Pilar utama triade pelestarian struktur lingkungan.' },
+  'Fakta Lingkungan': { label: 'Fakta Lingkungan', icon: BookOpen, color: 'text-stone-500', desc: 'Durasi urai material sintetis di daratan bumi.' },
+  'Eco Challenge': { label: 'Eco Challenge', icon: Trophy, color: 'text-yellow-650', desc: 'Uji nyali kedisiplinan hidup harian lestari alam.' },
+  'Gaya Hidup Zero Waste': { label: 'Gaya Hidup Zero Waste', icon: Shield, color: 'text-emerald-600', desc: 'Taktik membilas wadah mandiri bebas kotoran mika.' },
+  'Teknologi Ramah Lingkungan': { label: 'Teknologi Ramah Lingkungan', icon: Cpu, color: 'text-blue-600', desc: 'Optimasi sensor IoT, reaktor kompresor, dan biner kelola.' }
 };
 
 interface EduHubProps {
@@ -112,6 +61,15 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [savedArticles, setSavedArticles] = useState<string[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const t = setTimeout(() => {
+      setIsLoading(false);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [activeFilter, searchQuery, articles]);
 
   useEffect(() => {
     if (user && user.savedArticles) {
@@ -245,17 +203,27 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
     let readTime = "3 Menit";
     let points = 30;
     let summary = dbArt.title;
+    let publishDate = "2026-05-20";
+    let author = "Admin SampahKu";
 
     try {
       const parsedContent = typeof dbArt.content === 'string' ? JSON.parse(dbArt.content) : dbArt.content;
       if (Array.isArray(parsedContent)) {
         contentParagraphs = parsedContent;
+        difficulty = dbArt.difficulty || "Pemula";
+        readTime = dbArt.readTime || "3 Menit";
+        points = dbArt.points || 30;
+        summary = dbArt.summary || dbArt.title;
+        publishDate = dbArt.publishDate || "2026-05-20";
+        author = dbArt.author || "Admin SampahKu";
       } else if (parsedContent && typeof parsedContent === 'object') {
         contentParagraphs = parsedContent.paragraphs || [];
         difficulty = parsedContent.difficulty || "Pemula";
         readTime = parsedContent.readTime || "3 Menit";
         points = parsedContent.points || 30;
         summary = parsedContent.summary || dbArt.title;
+        publishDate = parsedContent.publishDate || "2026-05-20";
+        author = parsedContent.author || "Admin SampahKu";
       }
     } catch (e) {
       console.warn("Failed to parse article content JSON, falling back to legacy content list:", e);
@@ -269,9 +237,11 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
       difficulty: difficulty as any,
       readTime,
       points,
-      iconName: dbArt.thumbnail || "♻️",
+      iconName: dbArt.thumbnail || dbArt.iconName || "♻️",
       summary,
-      content: contentParagraphs
+      content: contentParagraphs,
+      publishDate,
+      author
     };
   };
 
@@ -302,8 +272,8 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
     const categories = ['Dasar', 'Plastik', 'Kompos', 'Kreasi'];
     const missing = categories.filter(cat => {
       const hasToday = articles.some(a => {
-        const isSelfSeed = ['art_1', 'art_2', 'art_3', 'art_4'].includes(a.id);
-        const articleDate = new Date(a.id === 'art_1' || a.id === 'art_2' || a.id === 'art_3' || a.id === 'art_4' ? Date.now() - 86450000 : (a as any).createdAt || Date.now());
+        const isSelfSeed = a.id.startsWith('art_');
+        const articleDate = new Date(isSelfSeed ? Date.now() - 86450000 : (a as any).createdAt || Date.now());
         return a.category === cat && !isSelfSeed && articleDate.toDateString() === todayStr;
       });
       return !hasToday;
@@ -395,7 +365,25 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
     }
   };
 
-  const categories = ['Semua', 'Disimpan', 'Dasar', 'Plastik', 'Kompos', 'Kreasi'];
+  const categories = [
+    'Semua',
+    'Disimpan',
+    'Sampah Plastik',
+    'Daur Ulang',
+    'Kompos',
+    'Eco Lifestyle',
+    'Pemanasan Global',
+    'Bank Sampah',
+    'Energi Terbarukan',
+    'Polusi Laut',
+    'Fast Fashion',
+    'Sampah Elektronik',
+    'Reduce Reuse Recycle',
+    'Fakta Lingkungan',
+    'Eco Challenge',
+    'Gaya Hidup Zero Waste',
+    'Teknologi Ramah Lingkungan'
+  ];
 
   const filteredArticles = articles.filter(art => {
     const artId = String(art.id);
@@ -413,6 +401,24 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
     if (list.length === 0) list = articles.filter(a => a.id !== curr.id);
     return list.slice(0, 2);
   };
+
+  const totalArticlesInDb = articles.length;
+  const totalArticlesRead = completedArticles ? completedArticles.length : 0;
+  const totalSavedCount = savedArticles ? savedArticles.length : 0;
+  const totalXpEarned = completedArticles ? completedArticles.reduce((acc, currentId) => {
+    const art = articles.find(a => a.id === currentId);
+    return acc + (art ? art.points : 0);
+  }, 0) : 0;
+  const progressPercent = totalArticlesInDb > 0 ? Math.round((totalArticlesRead / totalArticlesInDb) * 100) : 0;
+
+  // Lanjutkan Membaca / Recommended unread
+  const continueReadingArticle = articles.find(a => !completedArticles.includes(a.id));
+
+  // Popular Articles (Weekly Popular)
+  const popularArticles = articles.filter(a => ['art_3', 'art_12', 'art_20'].includes(a.id)).slice(0, 3);
+
+  // Recommended for You
+  const recommendedForYou = articles.filter(a => !completedArticles.includes(a.id) && !['art_3', 'art_12', 'art_20'].includes(a.id)).slice(0, 3);
 
   return (
     <section 
@@ -479,7 +485,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                       {tutorialSteps[tutStep].imgSymbol}
                     </div>
                     <div>
-                      <h4 className="font-display font-black text-base sm:text-md text-slate-850 dark:text-stone-100 leading-tight">
+                      <h4 className="font-display font-black text-base sm:text-md text-neutral-800 dark:text-neutral-800 leading-tight">
                         {tutorialSteps[tutStep].title}
                       </h4>
                       <span className="text-[9px] font-mono text-slate-400 dark:text-slate-500 tracking-wider">
@@ -552,12 +558,166 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
             <Cpu size={12} className="animate-spin text-emerald-500 dark:text-emerald-400" />
             AI EDU-NEXUS SYSTEM
           </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl text-stone-850 dark:text-stone-100 mt-4 mb-4 tracking-tight leading-tight">
+          <h2 className="font-display font-black text-3xl sm:text-4xl text-neutral-800 dark:text-neutral-800 mt-4 mb-4 tracking-tight leading-tight">
             Pusat Pengetahuan <span className="text-emerald-500 dark:text-text-emerald-400 font-extrabold">Ekologi Cerdas</span>
           </h2>
           <p className="text-stone-500 dark:text-stone-400 font-sans text-sm leading-relaxed">
             Membaca taktis dari gerbang sains harian. Selesaikan pembelajaran modul untuk mengklaim tumpukan energi Daun XP secara instan.
           </p>
+        </div>
+
+        {/* Statistics & Highlights Bento Dashboard */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          {/* Card 1: PROGRESS TRACKER */}
+          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[10px] font-mono uppercase tracking-wider font-extrabold text-stone-500">Peta Progres Ekologi</span>
+                <Trophy size={16} className="text-emerald-500" />
+              </div>
+              <div className="flex items-end gap-2 mb-2">
+                <span className="text-3xl font-black font-display text-neutral-800 dark:text-neutral-800">{progressPercent}%</span>
+                <span className="text-xs text-stone-500 mb-1 font-mono">{totalArticlesRead} / {totalArticlesInDb} Selesai</span>
+              </div>
+              {/* Custom micro horizontal progress bar with subtle animation */}
+              <div className="w-full bg-stone-100 dark:bg-stone-850 h-2 rounded-full overflow-hidden mb-2">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progressPercent}%` }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className="bg-emerald-500 h-full rounded-full"
+                />
+              </div>
+            </div>
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-bold flex items-center gap-1 mt-2">
+              <Star size={11} fill="currentColor" /> Total {totalXpEarned} DAUN XP terkumpul
+            </div>
+          </div>
+
+          {/* Card 2: BOOKMARKS CLOUD LINK */}
+          <div 
+            onClick={() => { playCutePop(); setActiveFilter('Disimpan'); }}
+            className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs hover:border-rose-300 dark:hover:border-rose-500/40 transition-all cursor-pointer flex flex-col justify-between group"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[10px] font-mono uppercase tracking-wider font-extrabold text-stone-500">Koleksi Tersimpan</span>
+                <Bookmark size={15} className="text-rose-500" />
+              </div>
+              <div className="text-3xl font-black font-display text-stone-850 dark:text-stone-100 group-hover:text-rose-650 dark:group-hover:text-rose-400 transition-colors mb-2">
+                {totalSavedCount} <span className="text-sm font-sans font-normal text-stone-500">Modul</span>
+              </div>
+              <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                Materi sains favorit yang Anda simpan untuk dipelajari ulang secara cepat kapan saja.
+              </p>
+            </div>
+            <span className="text-[10px] font-mono font-extrabold uppercase tracking-wide text-rose-500 flex items-center gap-1 group-hover:translate-x-0.5 transition duration-200 mt-4">
+              Buka Arsip Simpanan <ArrowRight size={10} />
+            </span>
+          </div>
+
+          {/* Card 3: LANJUTKAN MEMBACA */}
+          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs flex flex-col justify-between">
+            {continueReadingArticle ? (
+              <>
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] font-mono uppercase tracking-wider font-extrabold text-stone-500">Lanjutkan Membaca</span>
+                    <span className="inline-flex h-2 w-2 rounded-full bg-amber-500 animate-ping" />
+                  </div>
+                  <h4 className="font-display font-black text-sm text-neutral-800 dark:text-neutral-800 line-clamp-2 leading-snug mb-1.5 hover:text-emerald-500 transition-colors cursor-pointer" onClick={() => handleOpenArticle(continueReadingArticle)}>
+                    {continueReadingArticle.title}
+                  </h4>
+                  <div className="flex items-center gap-2 text-[10px] text-stone-500 dark:text-stone-400 font-mono">
+                    <span className="uppercase text-emerald-600 dark:text-emerald-400 font-bold">{continueReadingArticle.category}</span>
+                    <span>•</span>
+                    <span>{continueReadingArticle.readTime}</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleOpenArticle(continueReadingArticle)}
+                  className="w-full text-center py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-stone-700 dark:text-stone-200 hover:text-emerald-750 font-mono font-bold text-[10px] transition duration-200 flex items-center justify-center gap-1 mt-4 cursor-pointer"
+                >
+                  <span>Mulai Belajar</span>
+                  <ArrowRight size={10} />
+                </button>
+              </>
+            ) : (
+              <div className="flex flex-col justify-center items-center text-center h-full">
+                <CheckCircle2 size={32} className="text-emerald-500 mb-2 animate-bounce" />
+                <h4 className="text-xs font-mono font-black text-neutral-800 dark:text-neutral-800">SEMUA MODUL TUNTAS</h4>
+                <p className="text-[10px] text-stone-500 mt-1">
+                  Luar biasa! Anda telah membaca seluruh pustaka ekologi sains SampahKu harian.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Popular & Recommended Carousels Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+          {/* Flame: MODUL TERPOPULER SEMINGGU INI */}
+          <div className="p-6 rounded-3xl bg-stone-50/50 dark:bg-stone-950/30 border border-stone-200 dark:border-stone-800 shadow-2xs select-none">
+            <div className="flex items-center gap-2 mb-4">
+              <Flame size={15} className="text-orange-500 animate-pulse" />
+              <h4 className="text-xs font-mono font-black tracking-wider text-stone-700 dark:text-stone-300 uppercase">🔥 MODUL TERPOPULER SEMINGGU INI</h4>
+            </div>
+            <div className="flex flex-col gap-3">
+              {popularArticles.map(art => (
+                <div 
+                  key={art.id}
+                  onClick={() => handleOpenArticle(art)}
+                  className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-150 dark:border-stone-805 hover:border-emerald-350 dark:hover:border-emerald-500/40 hover:shadow-3xs transition duration-200 cursor-pointer flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="w-9 h-9 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 flex items-center justify-center text-lg">{art.iconName}</div>
+                    <div className="min-w-0 flex-1">
+                      <h5 className="font-display font-bold text-xs text-neutral-800 dark:text-neutral-800 truncate leading-snug">{art.title}</h5>
+                      <span className="text-[9px] font-mono text-stone-400 capitalize">{art.category} • {art.difficulty}</span>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-extrabold shrink-0 border border-emerald-200 dark:border-emerald-950 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg ml-2">
+                    +{art.points} XP
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Sparkles: REKOMENDASI UNTUK ANDA */}
+          <div className="p-6 rounded-3xl bg-stone-50/50 dark:bg-stone-950/30 border border-stone-200 dark:border-stone-800 shadow-2xs select-none">
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles size={15} className="text-emerald-500 animate-bounce" />
+              <h4 className="text-xs font-mono font-black tracking-wider text-stone-700 dark:text-stone-300 uppercase">✨ REKOMENDASI BELAJAR UNTUKMU</h4>
+            </div>
+            <div className="flex flex-col gap-3">
+              {recommendedForYou.length > 0 ? (
+                recommendedForYou.map(art => (
+                  <div 
+                    key={art.id}
+                    onClick={() => handleOpenArticle(art)}
+                    className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-150 dark:border-stone-805 hover:border-emerald-350 dark:hover:border-emerald-500/40 hover:shadow-3xs transition duration-200 cursor-pointer flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 flex items-center justify-center text-lg">{art.iconName}</div>
+                      <div className="min-w-0 flex-1">
+                        <h5 className="font-display font-bold text-xs text-neutral-800 dark:text-neutral-800 truncate leading-snug">{art.title}</h5>
+                        <span className="text-[9px] font-mono text-stone-400 capitalize">{art.category} • {art.readTime}</span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-stone-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 font-bold shrink-0 ml-2 flex items-center gap-0.5">
+                      BACA <ChevronRight size={10} />
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-12 rounded-2xl bg-white dark:bg-stone-900 border border-stone-150 dark:border-stone-800">
+                  <CheckCircle2 size={24} className="mx-auto text-emerald-500 mb-2" />
+                  <p className="text-[10px] font-mono text-stone-500 dark:text-stone-400">Semua modul rekomendasi telah tuntas dibaca!</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* AI Daily Widget Terminal */}
@@ -690,7 +850,35 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
         </div>
 
         {/* Interactive Articles Grid List */}
-        {filteredArticles.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            {[1, 2, 3, 4].map(idx => (
+              <div key={idx} className="p-6 sm:p-7 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-2xs flex flex-col justify-between h-64 select-none animate-pulse">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-20 h-5 bg-stone-100 dark:bg-stone-800 rounded-lg" />
+                    <div className="w-16 h-4 bg-stone-100 dark:bg-stone-800 rounded" />
+                  </div>
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-stone-100 dark:bg-stone-800 shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="w-3/4 h-5 bg-stone-100 dark:bg-stone-800 rounded" />
+                      <div className="w-1/2 h-4 bg-stone-100 dark:bg-stone-800 rounded" />
+                    </div>
+                  </div>
+                  <div className="space-y-2 mt-4">
+                    <div className="w-full h-3.5 bg-stone-100 dark:bg-stone-800 rounded" />
+                    <div className="w-5/6 h-3.5 bg-stone-100 dark:bg-stone-800 rounded" />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-4 border-t border-dashed border-stone-200 dark:border-stone-800 mt-4">
+                  <div className="w-24 h-6 bg-stone-150 dark:bg-stone-800 rounded-xl" />
+                  <div className="w-24 h-8 bg-stone-150 dark:bg-stone-800 rounded-xl" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredArticles.length === 0 ? (
           <div className="text-center py-24 rounded-3xl bg-stone-50 dark:bg-stone-950/40 border border-stone-150 dark:border-stone-800 select-none">
             {activeFilter === 'Disimpan' ? (
               <>
@@ -879,9 +1067,16 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                   <span>SAINS {selectedArticle.difficulty}</span>
                 </div>
 
-                <h3 className="font-display font-black text-xl sm:text-2xl text-stone-850 dark:text-stone-100 mb-6 leading-tight select-text">
+                <h3 className="font-display font-black text-xl sm:text-2xl text-neutral-800 dark:text-neutral-800 mb-2 leading-tight select-text">
                   {selectedArticle.title}
                 </h3>
+
+                {/* Author and publish date metadata badging */}
+                <div className="flex items-center gap-3 text-[10px] text-stone-400 dark:text-stone-500 font-mono mb-6 select-none border-b border-stone-100 dark:border-stone-850/60 pb-3">
+                  <span>Oleh: <strong className="text-stone-600 dark:text-stone-400">{(selectedArticle as any).author || "Admin SampahKu"}</strong></span>
+                  <span>•</span>
+                  <span>Dipublikasikan: {(selectedArticle as any).publishDate || "2026-05-20"}</span>
+                </div>
 
                 {/* Substantive generated content rows */}
                 <div className="flex flex-col gap-5 text-stone-600 dark:text-stone-300 leading-relaxed text-sm sm:text-[15px] select-text">

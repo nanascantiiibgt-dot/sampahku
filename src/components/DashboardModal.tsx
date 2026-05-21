@@ -23,6 +23,7 @@ import {
 } from "../services/apiService";
 import { playCutePop, playSuccessChirp } from "../lib/audioService";
 import SparkleConfetti from "./SparkleConfetti";
+import UserAvatar from "./UserAvatar";
 
 interface DashboardModalProps {
   isOpen: boolean;
@@ -33,6 +34,8 @@ interface DashboardModalProps {
   onLogout: () => void;
   allArticles: any[];
   onRefreshArticles: () => void;
+  initialTab?: "progress" | "badges" | "scans" | "saved" | "friends" | "admin";
+  initialFriendsTab?: "feed" | "list" | "leaderboard" | "challenges";
 }
 
 export default function DashboardModal({
@@ -43,7 +46,9 @@ export default function DashboardModal({
   onUpdateUser,
   onLogout,
   allArticles,
-  onRefreshArticles
+  onRefreshArticles,
+  initialTab,
+  initialFriendsTab
 }: DashboardModalProps) {
   const [activeTab, setActiveTab] = useState<"progress" | "badges" | "scans" | "saved" | "friends" | "admin">("progress");
   const [adminTab, setAdminTab] = useState<"stats" | "articles" | "quizzes" | "users">("stats");
@@ -166,9 +171,30 @@ export default function DashboardModal({
 
   useEffect(() => {
     if (isOpen) {
+      if (initialTab) {
+        setActiveTab(initialTab);
+      }
+      if (initialFriendsTab) {
+        setFriendsTab(initialFriendsTab);
+      }
+    }
+  }, [isOpen, initialTab, initialFriendsTab]);
+
+  useEffect(() => {
+    if (isOpen) {
       loadUserData();
     }
   }, [isOpen, activeTab, adminTab]);
+
+  // Keep friend challenges and leaderboards always active / updated in real-time
+  useEffect(() => {
+    if (isOpen && activeTab === "friends") {
+      const interval = setInterval(() => {
+        loadSocialData();
+      }, 10000);
+      return () => clearInterval(interval);
+    }
+  }, [isOpen, activeTab, token]);
 
   const loadSocialData = async () => {
     try {
@@ -505,7 +531,7 @@ export default function DashboardModal({
 
       {/* Main Panel Content */}
       <motion.div
-        className="bg-stone-50 dark:bg-stone-950 text-stone-850 dark:text-stone-100 rounded-none sm:rounded-3xl w-full max-w-5xl h-full sm:h-[85vh] relative overflow-hidden flex flex-col z-10 border-0 sm:border border-stone-300 dark:border-stone-800 shadow-2xl font-sans transition-colors duration-300"
+        className="bg-stone-50 dark:bg-stone-900 text-neutral-800 dark:text-neutral-800 rounded-none sm:rounded-3xl w-full max-w-5xl h-full sm:h-[85vh] relative overflow-hidden flex flex-col z-10 border-0 sm:border border-stone-300 dark:border-stone-800 shadow-2xl font-sans transition-colors duration-300"
         initial={{ y: 60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 60, opacity: 0 }}
@@ -513,12 +539,13 @@ export default function DashboardModal({
         {/* Upper Brand strip */}
         <div className="p-4 sm:p-5 border-b border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 select-none transition-colors duration-300 shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="text-2xl select-none">{user.avatar}</span>
+            <UserAvatar avatar={user.avatar} size="lg" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h2 className="font-display font-black text-emerald-850 dark:text-emerald-400 text-base sm:text-lg leading-tight truncate">Halo, {user.username}!</h2>
                 {user.streak > 0 ? (
-                  <div className="flex items-center gap-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-655 dark:text-amber-400 px-2 py-0.5 rounded-full text-[9px] font-black animate-pulse whitespace-nowrap">
+                  <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full text-[9px] font-black animate-pulse whitespace-nowrap">
+                    <Flame className="size-3 text-amber-500 fill-amber-500 animate-pulse shrink-0" />
                     <span>🔥 {user.streak} Hari</span>
                   </div>
                 ) : (
@@ -623,7 +650,7 @@ export default function DashboardModal({
           </div>
 
           {/* Right main viewer */}
-          <div className="flex-1 p-4 sm:p-6 overflow-y-auto select-none bg-stone-50 dark:bg-stone-950 text-stone-850 dark:text-stone-100 transition-colors duration-300">
+          <div className="flex-1 p-4 sm:p-6 overflow-y-auto select-none bg-stone-50 dark:bg-stone-950 text-neutral-800 dark:text-neutral-800 transition-colors duration-300">
             {activeTab === "progress" && (
               <div className="flex flex-col gap-6">
                 <div>
@@ -641,7 +668,7 @@ export default function DashboardModal({
                     </div>
                     <div className="bg-white dark:bg-stone-900/60 p-4 sm:p-5 rounded-2xl border border-stone-200/60 dark:border-stone-800 pb-4">
                       <span className="text-[10px] font-black text-stone-400 dark:text-stone-550 uppercase">Level Akun</span>
-                      <p className="text-2xl sm:text-3xl font-display font-black text-stone-800 dark:text-stone-100 mt-1">Lvl {user.level}</p>
+                      <p className="text-2xl sm:text-3xl font-display font-black text-neutral-800 dark:text-neutral-800 mt-1">Lvl {user.level}</p>
                     </div>
                   </div>
                 </div>
@@ -652,7 +679,7 @@ export default function DashboardModal({
                   <div className="bg-white p-5 rounded-2xl border-2 border-stone-200">
                     <div className="flex justify-between text-xs font-bold text-stone-600 mb-2">
                       <span>Level {user.level}</span>
-                      <span>{user.xp % 100} / 100 XP</span>
+                      <span>{(user.xp % 100).toLocaleString()} / 100 XP</span>
                     </div>
                     <div className="w-full h-4 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
                       <div 
@@ -745,9 +772,11 @@ export default function DashboardModal({
                     {/* Header with quick stats */}
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800 mb-4 w-full">
                       <div className="flex items-center gap-3">
-                        <span className="text-2xl sm:text-4xl animate-bounce">🔥</span>
+                        <div className="size-9 sm:size-11 bg-amber-50 dark:bg-amber-950/40 rounded-xl sm:rounded-2xl border border-amber-200/50 dark:border-amber-900/40 flex items-center justify-center shadow-3xs shrink-0">
+                          <Flame className="size-5.5 text-amber-500 fill-amber-500 animate-pulse" />
+                        </div>
                         <div>
-                          <h4 className="text-xs sm:text-sm font-black text-stone-800 dark:text-stone-100">Siklus Keaktifan Mingguan</h4>
+                          <h4 className="text-xs sm:text-sm font-black text-neutral-800 dark:text-neutral-800">Siklus Keaktifan Mingguan</h4>
                           <p className="text-[9px] sm:text-[10px] text-stone-400 dark:text-stone-500 font-bold">Lakukan aksi pilah & belajar hari ini!</p>
                         </div>
                       </div>
@@ -769,17 +798,21 @@ export default function DashboardModal({
                               d.isToday 
                                 ? "bg-amber-50/35 dark:bg-amber-950/25 border-amber-500 ring-2 ring-amber-500/10" 
                                 : hasActivity 
-                                  ? "bg-emerald-50/30 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-850" 
-                                  : "bg-stone-50 dark:bg-stone-950 border-stone-200 dark:border-stone-850"
+                                  ? "bg-emerald-50/30 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800" 
+                                  : "bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-800/80"
                             }`}
                           >
                             <span className="text-[8px] sm:text-[9.5px] font-black text-stone-400 dark:text-stone-500 uppercase block select-none">{d.dayNameSimple}</span>
                             
-                            <div className="my-1 sm:my-2.5 text-base sm:text-2xl filter drop-shadow-sm">
+                            <div className="my-1.5 sm:my-2 flex items-center justify-center shrink-0">
                               {hasActivity ? (
-                                <span className={d.isToday ? "animate-pulse inline-block" : ""}>🔥</span>
+                                <div className={`flex items-center justify-center h-5 sm:h-8 ${d.isToday ? "animate-pulse" : ""}`}>
+                                  <Flame className="size-4 sm:size-5.5 text-amber-500 fill-amber-500" />
+                                </div>
                               ) : (
-                                <span className="opacity-20 grayscale block text-xs sm:text-base">💨</span>
+                                <div className="flex items-center justify-center h-5 sm:h-8 opacity-25">
+                                  <Flame className="size-4 sm:size-5.5 text-stone-300 dark:text-stone-700" />
+                                </div>
                               )}
                             </div>
                             
@@ -876,7 +909,7 @@ export default function DashboardModal({
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1">
-                            <span className="text-xs font-black text-stone-800 dark:text-stone-100 truncate">{badge.name}</span>
+                            <span className="text-xs font-black text-neutral-800 dark:text-neutral-800 truncate">{badge.name}</span>
                             {badge.unlocked && <span className="text-[8px] sm:text-[9px] bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400 px-1.5 py-0.2 rounded font-black uppercase">Terbuka</span>}
                           </div>
                           <p className="text-[9px] sm:text-[10px] font-medium text-stone-550 dark:text-stone-400 mt-0.5 leading-snug">{badge.requirement}</p>
@@ -938,7 +971,7 @@ export default function DashboardModal({
                         <div key={art.id} className="bg-white dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200/60 dark:border-stone-800/80 flex flex-col justify-between hover:border-emerald-300/40 transition text-left">
                           <div>
                             <span className="text-2xl">{art.thumbnail}</span>
-                            <h4 className="text-xs font-black text-stone-800 dark:text-stone-100 mt-2 leading-snug">{art.title}</h4>
+                            <h4 className="text-xs font-black text-neutral-800 dark:text-neutral-800 mt-2 leading-snug">{art.title}</h4>
                             <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1">{art.category}</p>
                           </div>
                           <button
@@ -1084,7 +1117,7 @@ export default function DashboardModal({
 
                                   <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-3xs hover:border-emerald-200 transition">
                                     <div className="flex items-center gap-2 mb-2">
-                                      <span className="text-lg">{act.user?.avatar || "👤"}</span>
+                                      <UserAvatar avatar={act.user?.avatar} size="sm" className="text-lg" />
                                       <div>
                                         <h4 className="text-xs font-black text-stone-800">
                                           {act.user?.username === user.username ? "Anda" : act.user?.username || "Pejuang"}
@@ -1154,7 +1187,7 @@ export default function DashboardModal({
                                   {socialSearchResults.map((res) => (
                                     <div key={res.id} className="bg-stone-50 border border-stone-200 p-3 rounded-xl flex items-center justify-between gap-2 text-left">
                                       <div className="flex items-center gap-2">
-                                        <span className="text-xl">{res.avatar}</span>
+                                        <UserAvatar avatar={res.avatar} size="md" className="text-xl" />
                                         <div>
                                           <h5 className="text-xs font-bold text-stone-800">@{res.username}</h5>
                                           <p className="text-[9px] text-stone-400 font-bold">Lvl {res.level} • {res.xp} XP</p>
@@ -1203,7 +1236,7 @@ export default function DashboardModal({
                               {friendRequests.received.map((req) => (
                                 <div key={req.id} className="bg-white dark:bg-stone-900 border border-rose-150 dark:border-rose-900/60 p-3 rounded-lg flex items-center justify-between gap-1.5 text-left">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-xl shrink-0">{req.sender?.avatar || "👑"}</span>
+                                    <UserAvatar avatar={req.sender?.avatar} size="md" className="text-xl shrink-0" />
                                     <div className="min-w-0">
                                       <h5 className="text-xs font-bold text-rose-900 dark:text-rose-400 truncate">@{req.sender?.username}</h5>
                                       <p className="text-[9px] text-stone-400 dark:text-stone-500 font-bold truncate">Lvl {req.sender?.level || 1} • {req.sender?.xp || 0} XP</p>
@@ -1251,9 +1284,11 @@ export default function DashboardModal({
                                       className="flex items-center gap-2 sm:gap-2.5 cursor-pointer min-w-0" 
                                       onClick={() => handleViewUserProfile(friend.username)}
                                     >
-                                      <span className="text-xl sm:text-2xl bg-stone-100 dark:bg-stone-950 p-1.5 rounded-xl border border-stone-200/50 dark:border-stone-800 shrink-0">{friend.avatar}</span>
+                                      <div className="bg-stone-100 dark:bg-stone-950 p-1.5 rounded-xl border border-stone-200/50 dark:border-stone-800 shrink-0">
+                                        <UserAvatar avatar={friend.avatar} size="md" />
+                                      </div>
                                       <div className="min-w-0">
-                                        <h4 className="text-xs font-black text-stone-800 dark:text-stone-100 flex items-center gap-1 leading-snug truncate">
+                                        <h4 className="text-xs font-black text-neutral-800 dark:text-neutral-800 flex items-center gap-1 leading-snug truncate">
                                           <span>{friend.username}</span>
                                           {friend.streak >= 7 && <Flame size={12} className="text-amber-500 fill-amber-500 animate-pulse shrink-0" />}
                                         </h4>
@@ -1319,7 +1354,7 @@ export default function DashboardModal({
                           ) : (
                             <>
                               <div className="flex items-center gap-4 pb-4 border-b">
-                                <span className="text-5xl">{selectedFriendProfile.avatar}</span>
+                                <UserAvatar avatar={selectedFriendProfile.avatar} size="xl" className="text-5xl" />
                                 <div>
                                   <h3 className="text-base font-black text-stone-800">@{selectedFriendProfile.username}</h3>
                                   <p className="text-[10px] font-black text-emerald-600 bg-emerald-50 border border-emerald-150 px-2 py-0.5 rounded-full inline-block mt-0.5">
@@ -1395,8 +1430,11 @@ export default function DashboardModal({
                                     <span>{user.xp} XP</span>
                                   </div>
                                   <div className="flex justify-between text-[11px] font-bold text-stone-700">
-                                    <span className="flex items-center gap-1">{selectedFriendProfile.avatar} {selectedFriendProfile.username}:</span>
-                                    <span>{selectedFriendProfile.xp} XP</span>
+                                    <div className="flex items-center gap-1">
+                                      <UserAvatar avatar={selectedFriendProfile.avatar} size="xs" />
+                                      <span>{selectedFriendProfile.username}:</span>
+                                    </div>
+                                    <span>{selectedFriendProfile.xp?.toLocaleString()} XP</span>
                                   </div>
                                   
                                   {/* Comparative progress bar visual */}
@@ -1480,7 +1518,7 @@ export default function DashboardModal({
                                       }`}>
                                         {rank}
                                       </div>
-                                      <span className="text-xl">{item.avatar}</span>
+                                      <UserAvatar avatar={item.avatar} size="md" className="text-xl" />
                                       <div>
                                         <h4 className="text-xs font-black text-stone-800 flex items-center gap-1">
                                           <span>{isUser ? "Anda" : item.username}</span>
@@ -1566,7 +1604,7 @@ export default function DashboardModal({
                               >
                                 <option value="">-- Pilih Teman Duel --</option>
                                 {friends.map(f => (
-                                  <option key={f.id} value={f.id}>{f.avatar} {f.username} (Lvl {f.level})</option>
+                                  <option key={f.id} value={f.id}>{(typeof f.avatar === 'string' && f.avatar.trim().startsWith('http') ? "👤" : f.avatar) || "👤"} {f.username} (Lvl {f.level})</option>
                                 ))}
                               </select>
                             </div>
@@ -1722,7 +1760,10 @@ export default function DashboardModal({
                                       {/* Opponent progress */}
                                       <div className="text-left bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-2.5 rounded-xl">
                                         <p className="text-[10px] font-black text-stone-400 dark:text-stone-550 uppercase tracking-wider truncate flex items-center gap-1">
-                                          <span>{opponentAvatar} @{opponentName}</span>
+                                          <div className="flex items-center gap-1.5 min-w-0">
+                                            <UserAvatar avatar={opponentAvatar} size="xs" />
+                                            <span className="truncate">@{opponentName}</span>
+                                          </div>
                                         </p>
                                         <p className="text-lg font-black text-cyan-700 dark:text-cyan-400 mt-0.5">{opponentProgress} / {c.targetValue}</p>
                                         <div className="h-1.5 w-full bg-stone-200 dark:bg-stone-800 rounded-full mt-1.5 overflow-hidden">
@@ -2075,7 +2116,7 @@ export default function DashboardModal({
                           {adminUsers.map((u) => (
                             <tr key={u.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-800/20">
                               <td className="p-3 flex items-center gap-2">
-                                <span className="text-lg">{u.avatar}</span>
+                                <UserAvatar avatar={u.avatar} size="sm" className="text-lg" />
                                 <span className="font-bold text-stone-800 dark:text-stone-200">{u.username}</span>
                                 {u.isAdmin && <span className="text-[9px] bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 px-1 py-0.5 rounded font-black uppercase">Admin</span>}
                               </td>

@@ -20,15 +20,19 @@ import {
   getArticlesFromDb, 
   getQuizzesFromDb, 
   addPointsToDb, 
-  getMeSession, 
+  getNotificationsFromDb,
+  markNotificationAsReadInDb,
   UserSession 
 } from './services/apiService';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth, db } from './lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 // Lazy load heavy interactive components to improve Initial Page Load on Mobile
 const AuthModal = lazy(() => import('./components/AuthModal'));
 const DashboardModal = lazy(() => import('./components/DashboardModal'));
 import BottomNav from './components/BottomNav';
-import { Sparkles, Download, X } from 'lucide-react';
+import { Sparkles, Download, X, Swords, UserPlus, Trophy, Bell } from 'lucide-react';
 import IntroSplash from './components/IntroSplash';
 
 export default function App() {
@@ -80,19 +84,21 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [dashboardOpen, setDashboardOpen] = useState(false);
 
-  // Dark Mode Support Style State
-  const [darkMode, setDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sampahku_dark_mode');
-      return saved === 'true';
-    } catch {
-      return false;
-    }
-  });
+  // Deep linking starting tabs for the DashboardModal
+  const [dashboardInitialTab, setDashboardInitialTab] = useState<"progress" | "badges" | "scans" | "saved" | "friends" | "admin" | undefined>(undefined);
+  const [dashboardInitialFriendsTab, setDashboardInitialFriendsTab] = useState<"feed" | "list" | "leaderboard" | "challenges" | undefined>(undefined);
+  
+  // Real-time toast state tracking
+  const [shownNotifIds, setShownNotifIds] = useState<Set<string>>(() => new Set());
+  const [liveToasts, setLiveToasts] = useState<any[]>([]);
+
+  // Dark Mode Support Style State (deactivated for pure clean light/soft-gray theme)
+  const [darkMode] = useState(false);
 
   // Dynamic SQL Datastore States
   const [apiArticles, setApiArticles] = useState<any[]>([]);
   const [apiQuizzes, setApiQuizzes] = useState<any[]>([]);
+  const [isInitializing, setIsInitializing] = useState(true);
 
   // Progressive Web App (PWA) Install Prompt States
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -151,21 +157,16 @@ export default function App() {
     }
   };
 
-  // Toggle Dark theme styling
+  // Maintain clean startup light mode styling
   useEffect(() => {
     try {
       const el = document.documentElement;
-      if (darkMode) {
-        el.classList.add('dark');
-        localStorage.setItem('sampahku_dark_mode', 'true');
-      } else {
-        el.classList.remove('dark');
-        localStorage.setItem('sampahku_dark_mode', 'false');
-      }
+      el.classList.remove('dark');
+      localStorage.setItem('sampahku_dark_mode', 'false');
     } catch (e) {
-      console.warn("Dark mode style toggling error", e);
+      console.warn("Light mode styling error", e);
     }
-  }, [darkMode]);
+  }, []);
 
   // Sync state to local storage safely
   useEffect(() => {
@@ -185,7 +186,7 @@ export default function App() {
   }, [completedArticles]);
 
   // Load articles & quizzes from the SQLite database
-  const fetchArticlesAndQuizzes = () => {
+  const fetchArticlesAndQuizzes = useCallback(() => {
     getArticlesFromDb()
       .then(res => {
         if (res && res.length > 0) setApiArticles(res);
@@ -197,70 +198,135 @@ export default function App() {
         if (res && res.length > 0) setApiQuizzes(res);
       })
       .catch(err => console.error("Could not fetch sync database quizzes:", err));
-  };
-
-  // Check login session on boot
-  useEffect(() => {
-    if (authToken) {
-      getMeSession(authToken)
-        .then(res => {
-          if (res && res.user) {
-            setCurrentUser(res.user);
-            setUserScore(res.user.xp);
-          }
-        })
-        .catch(err => {
-          console.warn("Session checked invalid, cleaning tokens:", err);
-          setAuthToken(null);
-          setCurrentUser(null);
-          localStorage.removeItem('sampahku_auth_token');
-        });
-    } else {
-      setCurrentUser(null);
-    }
-  }, [authToken]);
+  }, []);
 
   useEffect(() => {
     fetchArticlesAndQuizzes();
+  }, [fetchArticlesAndQuizzes]);
+
+  // Check login session with Firebase Listener
+  useEffect(() => {
+    // Backup finish signal to prevent infinite loading if Firebase hangs
+    const safetyTimeout = setTimeout(() => {
+      setIsInitializing(false);
+    }, 4000);
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      try {
+        if (firebaseUser) {
+          // Fetch profile with a timeout-like behavior or just let it try
+          const userDoc = await getDoc(doc(db, "users", firebaseUser.uid));
+          if (userDoc.exists()) {
+            const userData = userDoc.data() as UserSession;
+            console.log("[Auth] Session recovered for:", userData.username);
+            setCurrentUser(userData);
+            setUserScore(userData.xp);
+            const token = await firebaseUser.getIdToken();
+            setAuthToken(token);
+            localStorage.setItem('sampahku_auth_token', token);
+          } else {
+            console.warn("[Auth] Firebase user exists but Firestore profile missing.");
+          }
+        } else {
+          setCurrentUser(null);
+          setAuthToken(null);
+          localStorage.removeItem('sampahku_auth_token');
+        }
+      } catch (err) {
+        console.error("Firebase session sync error:", err);
+      } finally {
+        clearTimeout(safetyTimeout);
+        setIsInitializing(false);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      clearTimeout(safetyTimeout);
+    };
   }, []);
 
-  // High-fidelity active section scroll spying helper with Throttling for Mobile Performance
+  // Live Notifications Poller for Duel Challenges & Friend Requests
   useEffect(() => {
-    let ticking = false;
-    const handleScrollSpy = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const sections = ['hero', 'fitur', 'scanner', 'edukasi', 'kuis', 'leaderboard'];
-          // Use a more relaxed threshold for better mobile detection
-          const scrollPosition = window.scrollY + (window.innerHeight * 0.4);
+    if (!authToken || !currentUser) {
+      setLiveToasts([]);
+      return;
+    }
 
-          for (const sectionId of sections) {
-            const el = document.getElementById(sectionId);
-            if (el) {
-              const top = el.offsetTop;
-              const height = el.offsetHeight;
-              if (scrollPosition >= top && scrollPosition < top + height) {
-                if (activeSection !== sectionId) {
-                  setActiveSection(sectionId);
-                }
-                break;
-              }
+    const checkFreshNotifications = async () => {
+      try {
+        const notifs = await getNotificationsFromDb(authToken);
+        const unread = notifs.filter(n => !n.read);
+        
+        setShownNotifIds(prev => {
+          const nextSet = new Set(prev);
+          const freshToasts: any[] = [];
+
+          unread.forEach(n => {
+            if (!nextSet.has(n.id)) {
+              nextSet.add(n.id);
+              freshToasts.push(n);
             }
+          });
+
+          if (freshToasts.length > 0) {
+            playCutePop();
+            setLiveToasts(curr => {
+              const uniqueNew = freshToasts.filter(ft => !curr.some(c => c.id === ft.id));
+              return [...curr, ...uniqueNew];
+            });
           }
-          ticking = false;
+
+          return nextSet;
         });
-        ticking = true;
+      } catch (err) {
+        console.warn("Gagal mengecek notifikasi berkala:", err);
       }
     };
 
-    window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    // Initial check
-    handleScrollSpy();
-    return () => window.removeEventListener('scroll', handleScrollSpy);
-  }, [activeSection]);
+    checkFreshNotifications();
+
+    // Check every 6 seconds for high responsiveness while keeping reads optimized
+    const interval = setInterval(checkFreshNotifications, 6000);
+    return () => clearInterval(interval);
+  }, [authToken, currentUser]);
+
+  const handleToastClick = async (notif: any) => {
+    try {
+      if (authToken) {
+        await markNotificationAsReadInDb(authToken, notif.id);
+      }
+    } catch (_) {}
+
+    setLiveToasts(prev => prev.filter(t => t.id !== notif.id));
+
+    // Deep link directly to the correct friends/social duel tab
+    setDashboardInitialTab("friends");
+    if (notif.type?.includes("CHALLENGE") || notif.title?.includes("⚔️") || notif.title?.includes("Tantangan")) {
+      setDashboardInitialFriendsTab("challenges");
+    } else {
+      setDashboardInitialFriendsTab("feed");
+    }
+    setDashboardOpen(true);
+  };
+
+  const handleDismissToast = async (notifId: string) => {
+    try {
+      if (authToken) {
+        await markNotificationAsReadInDb(authToken, notifId);
+      }
+    } catch (_) {}
+    setLiveToasts(prev => prev.filter(t => t.id !== notifId));
+  };
+
+  const handleOpenDashboardFromMenu = (tab?: "progress" | "friends" | "badges" | "scans" | "saved" | "admin") => {
+    setDashboardInitialTab(tab || "progress");
+    setDashboardInitialFriendsTab(undefined);
+    setDashboardOpen(true);
+  };
 
   const handleToggleDarkMode = () => {
-    setDarkMode(!darkMode);
+    // No-op. Permanently in clean white / soft gray eco-tech mode.
   };
 
   const handleAuthSuccess = (token: string, user: UserSession) => {
@@ -271,11 +337,16 @@ export default function App() {
     setAuthModalOpen(false);
   };
 
-  const handleLogout = () => {
-    setAuthToken(null);
-    setCurrentUser(null);
-    localStorage.removeItem('sampahku_auth_token');
-    setDashboardOpen(false);
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setAuthToken(null);
+      setCurrentUser(null);
+      localStorage.removeItem('sampahku_auth_token');
+      setDashboardOpen(false);
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
   };
 
   const handleUpdateSuccess = (updatedUser: UserSession) => {
@@ -323,12 +394,69 @@ export default function App() {
   };
 
   const handleNavigationSpy = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      setActiveSection(sectionId);
-    }
+    playCutePop();
+    setActiveSection(sectionId);
+    // Smooth scroll for internal desktop accessibility if needed, but primary is state change
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const renderActiveSection = () => {
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeSection}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="flex-1 w-full flex flex-col"
+        >
+          {activeSection === 'hero' && <Hero onStartAction={handleNavigationSpy} />}
+          
+          {(activeSection === 'fitur' || activeSection === 'features') && (
+            <Features onStartAction={handleNavigationSpy} />
+          )}
+
+          {activeSection === 'scanner' && (
+            <AIScanner onAddPoints={handleAddPoints} token={authToken} />
+          )}
+
+          {activeSection === 'edukasi' && (
+            <EduHub 
+              onAddPoints={handleAddPoints} 
+              completedArticles={completedArticles} 
+              onCompleteArticle={handleCompleteArticle} 
+              apiArticles={apiArticles}
+              token={authToken}
+              user={currentUser}
+              onUpdateUser={handleUpdateSuccess}
+            />
+          )}
+
+          {activeSection === 'kuis' && (
+            <Quiz onAddPoints={handleAddPoints} apiQuizzes={apiQuizzes} />
+          )}
+
+          {activeSection === 'leaderboard' && (
+            <Leaderboard userScore={userScore} />
+          )}
+        </motion.div>
+      </AnimatePresence>
+    );
+  };
+
+  if (isInitializing && !showSplash) {
+    return (
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center transition-colors duration-300">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          className="size-12 border-4 border-emerald-500 border-t-transparent rounded-full mb-4"
+        />
+        <p className="text-stone-500 font-bold animate-pulse text-sm">Menyiapkan ekosistem...</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -348,100 +476,140 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <div id="sampahku-applet" className="min-h-screen bg-stone-50 dark:bg-stone-950 select-none text-stone-800 dark:text-stone-150 font-sans antialiased flex flex-col justify-between selection:bg-emerald-100 no-scrollbar transition-colors duration-300 relative">
+      <div id="sampahku-applet" className="min-h-screen bg-[#f5f7f5] select-none text-stone-800 font-sans antialiased flex flex-col justify-between selection:bg-emerald-100 no-scrollbar overflow-x-hidden transition-colors duration-300 relative">
       
       {/* Absolute Ambient Background Layer - Optimized for Performance */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Soft glowing ambient circle 1 */}
-        <motion.div 
-          animate={!isMobile ? {
-            x: [0, 80, -40, 0],
-            y: [0, -90, 50, 0],
-            scale: [1, 1.2, 0.9, 1],
-          } : {}}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute top-1/4 -left-48 w-96 h-96 bg-emerald-100/15 dark:bg-emerald-900/5 rounded-full blur-3xl"
-        />
+        {/* Futuristic Grid Pattern Overlay */}
+        <div className="absolute inset-0 eco-grid-pattern opacity-100 mix-blend-normal pointer-events-none" />
 
-        {/* Soft glowing ambient circle 2 */}
-        <motion.div 
-          animate={!isMobile ? {
-            x: [0, -70, 60, 0],
-            y: [0, 80, -60, 0],
-            scale: [1, 0.85, 1.15, 1],
-          } : {}}
-          transition={{
-            duration: 30,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute bottom-1/4 -right-48 w-96 h-96 bg-green-150/15 dark:bg-green-900/5 rounded-full blur-3xl"
-        />
+        {/* Premium Fine Noise Texture Overlay */}
+        <div className="absolute inset-0 eco-noise-overlay pointer-events-none" />
 
-        {/* Drifting Leaves - Fewer on Mobile */}
-        <motion.div
-          initial={{ y: -50, x: "10vw", rotate: 0, opacity: 0 }}
-          animate={{ 
-            y: "110vh", 
-            x: ["10vw", "15vw", "8vw", "12vw"],
-            rotate: [0, 180, 360],
-            opacity: [0, 0.4, 0.4, 0]
-          }}
-          transition={{
-            duration: isMobile ? 22 : 18,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-          className="absolute text-xl pointer-events-none select-none left-0"
-        >
-          🍃
-        </motion.div>
+        {/* Ambient Radial Color Glows */}
+        <div className="absolute inset-0 eco-ambient-radial animated-ambient-shift pointer-events-none opacity-90" />
 
+        {/* Blurred Huge Ambient Glow Spheres (Slow Cinematic Motion) */}
         {!isMobile && (
-          <>
+          <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
             <motion.div
-              initial={{ y: -50, x: "85vw", rotate: 0, opacity: 0 }}
-              animate={{ 
-                y: "110vh", 
-                x: ["85vw", "75vw", "80vw", "85vw"],
-                rotate: [0, -180, -360],
-                opacity: [0, 0.35, 0.35, 0]
+              animate={{
+                x: [0, 45, -25, 0],
+                y: [0, -50, 30, 0],
+                scale: [1, 1.08, 0.95, 1],
               }}
               transition={{
-                duration: 22,
+                duration: 25,
                 repeat: Infinity,
-                ease: "linear",
-                delay: 4
+                ease: "easeInOut",
               }}
-              className="absolute text-2xl pointer-events-none select-none left-0"
-            >
-              🌿
-            </motion.div>
-
+              className="absolute top-[-10%] left-[15%] w-[450px] h-[450px] rounded-full bg-emerald-400/10 filter blur-[100px] pointer-events-none"
+            />
             <motion.div
-              initial={{ y: -50, x: "40vw", rotate: 0, opacity: 0 }}
-              animate={{ 
-                y: "110vh", 
-                x: ["40vw", "50vw", "45vw", "40vw"],
-                rotate: [0, 90, 180],
-                opacity: [0, 0.3, 0.3, 0]
+              animate={{
+                x: [0, -55, 35, 0],
+                y: [0, 40, -45, 0],
+                scale: [1, 0.92, 1.06, 1],
               }}
               transition={{
-                duration: 26,
+                duration: 30,
                 repeat: Infinity,
-                ease: "linear",
-                delay: 10
+                ease: "easeInOut",
               }}
-              className="absolute text-lg pointer-events-none select-none left-0"
-            >
-              ☘️
-            </motion.div>
-          </>
+              className="absolute bottom-[-10%] right-[10%] w-[500px] h-[500px] rounded-full bg-green-300/10 filter blur-[120px] pointer-events-none"
+            />
+            <motion.div
+              animate={{
+                scale: [0.95, 1.05, 0.98, 0.95],
+                opacity: [0.35, 0.55, 0.45, 0.35],
+              }}
+              transition={{
+                duration: 20,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="absolute top-[40%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] rounded-full bg-emerald-300/8 filter blur-[95px] pointer-events-none"
+            />
+          </div>
         )}
+
+        {/* Elegant Floating Eco Particles */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
+          {/* Particle 1 */}
+          <motion.div
+            animate={{
+              y: [0, -100, 0],
+              x: [0, 30, 0],
+              opacity: [0.2, 0.7, 0.2],
+            }}
+            transition={{
+              duration: 18,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="absolute top-[15%] left-[20%] w-2 h-2 rounded-full bg-emerald-400 dark:bg-emerald-300 blur-[0.5px] shadow-[0_0_8px_rgba(52,211,153,0.5)]"
+          />
+          {/* Particle 2 */}
+          <motion.div
+            animate={{
+              y: [0, -150, 0],
+              x: [0, -40, 0],
+              opacity: [0.1, 0.6, 0.1],
+            }}
+            transition={{
+              duration: 24,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 2,
+            }}
+            className="absolute top-[60%] left-[80%] w-3 h-3 rounded-full bg-green-400 dark:bg-emerald-400 blur-[0.5px] shadow-[0_0_10px_rgba(16,185,129,0.4)]"
+          />
+          {/* Particle 3 */}
+          <motion.div
+            animate={{
+              y: [0, -75, 0],
+              x: [0, 20, 0],
+              opacity: [0.3, 0.8, 0.3],
+            }}
+            transition={{
+              duration: 15,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 5,
+            }}
+            className="absolute top-[40%] left-[10%] w-1.5 h-1.5 rounded-full bg-emerald-300 dark:bg-green-300 shadow-[0_0_6px_rgba(16,185,129,0.5)]"
+          />
+          {/* Particle 4 */}
+          <motion.div
+            animate={{
+              y: [0, -125, 0],
+              x: [0, -25, 0],
+              opacity: [0.2, 0.7, 0.2],
+            }}
+            transition={{
+              duration: 21,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 8,
+            }}
+            className="absolute top-[80%] left-[30%] w-2.5 h-2.5 rounded-full bg-green-500/80 dark:bg-emerald-300/60 blur-[0.5px] shadow-[0_0_8px_rgba(16,185,129,0.3)]"
+          />
+          {/* Particle 5 */}
+          <motion.div
+            animate={{
+              y: [0, -110, 0],
+              x: [0, 40, 0],
+              opacity: [0.15, 0.65, 0.15],
+            }}
+            transition={{
+              duration: 20,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 4,
+            }}
+            className="absolute top-[30%] right-[15%] w-2 h-2 rounded-full bg-emerald-400 dark:bg-green-400 shadow-[0_0_8px_rgba(52,211,153,0.4)]"
+          />
+        </div>
       </div>
 
       {/* Floating Header Navbar */}
@@ -451,38 +619,14 @@ export default function App() {
         onNavigate={handleNavigationSpy} 
         currentUser={currentUser}
         onOpenAuth={() => setAuthModalOpen(true)}
-        onOpenDashboard={() => setDashboardOpen(true)}
+        onOpenDashboard={() => handleOpenDashboardFromMenu()}
         darkMode={darkMode}
         onToggleDarkMode={handleToggleDarkMode}
       />
 
-      {/* Main Single Page Sections */}
-      <main className="flex-1 w-full flex flex-col">
-        {/* Hero Landing */}
-        <Hero onStartAction={handleNavigationSpy} />
-
-        {/* Feature Highlights Bento info */}
-        <Features onStartAction={handleNavigationSpy} />
-
-        {/* Gemini powered Live AI Waste Scanner */}
-        <AIScanner onAddPoints={handleAddPoints} token={authToken} />
-
-        {/* Interactive E-Learn Module Center */}
-        <EduHub 
-          onAddPoints={handleAddPoints} 
-          completedArticles={completedArticles} 
-          onCompleteArticle={handleCompleteArticle} 
-          apiArticles={apiArticles}
-          token={authToken}
-          user={currentUser}
-          onUpdateUser={handleUpdateSuccess}
-        />
-
-        {/* Gamified Retro Eco-quiz box panel */}
-        <Quiz onAddPoints={handleAddPoints} apiQuizzes={apiQuizzes} />
-
-        {/* Community Leaderboard Arena stand */}
-        <Leaderboard userScore={userScore} />
+      {/* Main Single Page Sections using Tabbed Motion Rendering */}
+      <main className="flex-1 w-full flex flex-col pt-20 pb-24 md:pb-12 h-full">
+        {renderActiveSection()}
       </main>
 
       {/* Interactive Clean Footer element */}
@@ -494,8 +638,60 @@ export default function App() {
         onNavigate={handleNavigationSpy}
         currentUser={currentUser}
         onOpenAuth={() => setAuthModalOpen(true)}
-        onOpenDashboard={() => setDashboardOpen(true)}
+        onOpenDashboard={() => handleOpenDashboardFromMenu()}
       />
+
+      {/* Real-time Push Alert/Toast Notification System (Compact & Elegant) */}
+      <div className="fixed top-4 right-4 z-50 pointer-events-none flex flex-col gap-3 w-full max-w-sm px-4 sm:px-0">
+        <AnimatePresence>
+          {liveToasts.map((toast) => (
+            <motion.div
+              key={toast.id}
+              initial={{ opacity: 0, x: 50, y: -20, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 40, scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              className="pointer-events-auto bg-white/95 dark:bg-stone-900/95 backdrop-blur-md rounded-2xl p-4 shadow-[0_12px_30px_rgba(0,0,0,0.12)] border border-emerald-500/25 dark:border-emerald-500/40 shrink-0 flex items-start gap-3 cursor-pointer hover:border-emerald-550 hover:shadow-lg transition-all duration-200"
+              onClick={() => handleToastClick(toast)}
+            >
+              <div className="flex items-center justify-center bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 p-2 rounded-xl shrink-0">
+                {toast.type?.includes("CHALLENGE") ? (
+                  <Swords size={18} className="animate-pulse" />
+                ) : toast.type === "FRIEND_REQUEST" ? (
+                  <UserPlus size={18} />
+                ) : toast.type === "CHALLENGE_ACCEPTED" || toast.type === "FRIEND_ACCEPTED" ? (
+                  <Trophy size={18} className="text-amber-500" />
+                ) : (
+                  <Bell size={18} />
+                )}
+              </div>
+              
+              <div className="flex-1 min-w-0 pr-1">
+                <h4 className="font-sans font-bold text-xs text-stone-800 dark:text-stone-100 leading-none mb-1">
+                  {toast.title}
+                </h4>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 font-sans leading-relaxed truncate-2-lines">
+                  {toast.message}
+                </p>
+                <span className="text-[9px] text-emerald-600 font-extrabold tracking-tight mt-1 inline-block animate-pulse">
+                  Ketuk untuk membalas duel ⚔️
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDismissToast(toast.id);
+                }}
+                className="bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-500 p-1 rounded-lg shrink-0 transition cursor-pointer"
+              >
+                <X size={12} />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
 
       {/* Modern PWA Install App Overlay Card */}
       <AnimatePresence>
@@ -567,6 +763,8 @@ export default function App() {
             onLogout={handleLogout}
             allArticles={apiArticles}
             onRefreshArticles={fetchArticlesAndQuizzes}
+            initialTab={dashboardInitialTab}
+            initialFriendsTab={dashboardInitialFriendsTab}
           />
         </Suspense>
       )}

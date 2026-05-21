@@ -5,46 +5,46 @@
    GLOBAL MINT & FOREST GREEN ECO VARIABLE PALETTE
    ========================================================== */
 :root {
-  --bg-app: #F6FCF7;            /* Dominan putih tulang (#F6FCF7) */
-  --bg-panel: #ffffff;          /* Pure White for pristine cards in light mode */
-  --bg-panel-secondary: #EDF7F1;/* Inset areas, input fields, lighter mint panels */
+  --bg-app: #f5f7f5;            /* Premium milk white/light sand background */
+  --bg-panel: rgba(255, 255, 255, 0.82); /* Glassmorphism translucent white panels */
+  --bg-panel-secondary: #eef2ef;/* Smooth light sage gray inset areas */
   
-  --primary: #10B981;           /* Primary Emerald Mint brand color */
-  --primary-dark: #0D6E4E;      /* Deep Forest Eco Green brand dark asset */
-  --primary-dark-deep: #064E3B; /* Rich pine shadow */
-  --primary-light: #F0FBF4;     /* Shimmering trans-mint overlay background */
-  --primary-light-border: #D1FAE5;
-  --primary-light-border-active: #A7F3D0;
+  --primary: #10B981;           /* Modern emerald mint color */
+  --primary-dark: #059669;      /* Eco green primary accent */
+  --primary-dark-deep: #047857; /* Rich forest green */
+  --primary-light: rgba(16, 185, 129, 0.05); /* Transparent shimmering mint overlay */
+  --primary-light-border: rgba(16, 185, 129, 0.12);
+  --primary-light-border-active: rgba(16, 185, 129, 0.25);
   --primary-active: #10B981;
-  --primary-border: #D1FAE5;
-  --bg-app-dark: #081510;
+  --primary-border: rgba(16, 185, 129, 0.1);
+  --bg-app-dark: #eef2ef;
 
-  --text-main: #0B251A;         /* High-contrast crisp charcoal-green for premium readability */
-  --text-body: #2B3D34;         /* Highly readable charcoal body color */
-  --text-muted: #5D7A6E;        /* Soft sage gray-green for metadata / helper labels */
-  --border-color: #E2ECE6;      /* Delicate minty lines for clean, premium grid boundaries */
+  --text-main: #111827;         /* Very clean charcoal black for high contrast readability */
+  --text-body: #374151;         /* Deep gray body readable text */
+  --text-muted: #6b7280;        /* Sleek startup gray for labels & subtitles */
+  --border-color: rgba(0, 0, 0, 0.06); /* Sophisticated, ultra thin boundary lines */
   --border-focus: #10B981;
 }
 
 .dark {
-  --bg-app: #081510;            /* Soft dark forest green background, not pitch black */
-  --bg-panel: #0E2219;          /* Deep forest glass card background */
-  --bg-panel-secondary: #122C20;/* Inset areas, list container backdrops, input fields */
+  --bg-app: #f5f7f5;            /* Unified to Light Eco Mode to remove dark mode backgrounds */
+  --bg-panel: rgba(255, 255, 255, 0.85); 
+  --bg-panel-secondary: #eef2ef;
   
-  --primary: #10B981;           /* Vivid luminous Emerald Mint brand accent */
-  --primary-dark: #34D399;      /* Crisp highly dynamic (softened) green for readability on dark backgrounds */
-  --primary-dark-deep: #059669;
-  --primary-light: rgba(16, 185, 129, 0.08); /* Semi-transparent emerald neon bubble background */
-  --primary-light-border: rgba(16, 185, 129, 0.2);
-  --primary-light-border-active: rgba(16, 185, 129, 0.4);
+  --primary: #10B981;           
+  --primary-dark: #059669;      
+  --primary-dark-deep: #047857;
+  --primary-light: rgba(16, 185, 129, 0.05);
+  --primary-light-border: rgba(16, 185, 129, 0.12);
+  --primary-light-border-active: rgba(16, 185, 129, 0.25);
   --primary-active: #10B981;
-  --primary-border: rgba(16, 185, 129, 0.15);
-  --bg-app-dark: #081510;
+  --primary-border: rgba(16, 185, 129, 0.1);
+  --bg-app-dark: #eef2ef;
   
-  --text-main: #ECFDF5;         /* Crisp pristine white for contrast on header texts */
-  --text-body: #D1FAE5;         /* Highly readable soft slate gray-white body text */
-  --text-muted: #8FABA0;        /* Beautiful soft sage for secondary metadata and icons */
-  --border-color: #1A3E2F;      /* Unified forest green glowing border outlines */
+  --text-main: #111827;         
+  --text-body: #374151;         
+  --text-muted: #6b7280;        
+  --border-color: rgba(0, 0, 0, 0.06);
   --border-focus: #10B981;
 }
 
@@ -598,3 +598,90 @@ svg, path,
   color: var(--text-muted) !important;
   opacity: 0.8;
 }
+
+/* ==========================================================
+   PREMIUM ECO-TECH FUTURE LANDSCAPE GLOBAL STYLES
+   ========================================================== */
+
+/* Clean translucent grid blocks: thin, aesthetic and precise 40px as requested */
+.eco-grid-pattern {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+}
+
+.dark .eco-grid-pattern {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+}
+
+/* Elegant high-contrast premium organic startup SVG noise overlay */
+.eco-noise-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.012; /* Delicate fine noise texture */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+.dark .eco-noise-overlay {
+  opacity: 0.012;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Glow ambient radial base - very soft mint green blurs in different corners */
+.eco-ambient-radial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(52, 211, 153, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.03) 0%, transparent 50%);
+}
+
+.dark .eco-ambient-radial {
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(52, 211, 153, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.03) 0%, transparent 50%);
+}
+
+/* Master body wrapping applet context settings - Elegant startup eco-tech base */
+#sampahku-applet {
+  background-color: #f5f7f5 !important;
+  background-image: none !important;
+}
+
+.dark #sampahku-applet {
+  background-color: #f5f7f5 !important;
+  background-image: none !important;
+}
+
+/* Gentle animation for ambient radial background elements */
+@keyframes ambientShift {
+  0%, 100% { transform: scale(1) translate(0px, 0px); opacity: 0.9; }
+  50% { transform: scale(1.04) translate(8px, -12px); opacity: 1; }
+}
+
+.animated-ambient-shift {
+  animation: ambientShift 12s ease-in-out infinite;
+}
+
+/* Transparent wrapper blocks for active sections to guarantee the modern master background shines through clearly without any layout breakage */
+#sampahku-applet main > div > div, 
+#sampahku-applet main > div > section,
+#sampahku-applet main section {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+

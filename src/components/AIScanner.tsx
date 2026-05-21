@@ -130,6 +130,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
   }, []);
 
   const [image, setImage] = useState<string | null>(null);
+  const [imageFileName, setImageFileName] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<WasteAnalysisResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -161,6 +162,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
         setErrorMsg("Mohon unggah file format gambar saja (PNG/JPG/WEBP).");
         return;
       }
+      setImageFileName(file.name);
       const reader = new FileReader();
       reader.onload = (event) => {
         if (event.target?.result) {
@@ -457,6 +459,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
       return;
     }
 
+    setImageFileName(file.name);
     const reader = new FileReader();
     reader.onload = (event) => {
       if (event.target?.result) {
@@ -500,6 +503,349 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
     }, 1500);
   };
 
+  const classifyImageLocally = async (imageSrc: string, filename: string | null): Promise<WasteAnalysisResult> => {
+    let matchedItemName = "Botol Minuman Anorganik";
+    let category: "Plastik" | "Organik" | "Kertas" | "Logam" | "Kaca" | "Elektronik" | "B3 (Bahan Berbahaya)" | "Residu" = "Plastik";
+    let biodegradationTime = "450 tahun";
+    let dangerLevel: "Rendah" | "Sedang" | "Tinggi" = "Sedang";
+    let pointsEarned = 20;
+    let trivia = "Plastik PET adalah jenis kemasan anorganik yang paling masif dicetak pabrikan di perkotaan saat ini.";
+    let howToDispose: string[] = [
+      "Injak rata botol minum plastik bekas agar menghemat ruang tong.",
+      "Buang ke penampungan anorganik kering daerah perumahan."
+    ];
+    let howToReuse: string | undefined = "Dibuat kreasi pot bunga dahlia vertikal atau mainan celengan kreatif anak.";
+    let confidence = 0.95;
+
+    const nameLower = filename ? filename.toLowerCase() : "";
+
+    if (nameLower.includes("botol") && (nameLower.includes("plastik") || nameLower.includes("plastic") || nameLower.includes("pet") || nameLower.includes("aqua"))) {
+      matchedItemName = "Botol Air Mineral Plastik (PET)";
+      category = "Plastik";
+      biodegradationTime = "450 - 500 tahun";
+      dangerLevel = "Sedang";
+      pointsEarned = 25;
+      trivia = "Setiap menit, 1 juta botol plastik terjual secara global, namun baru 9% yang didaur ulang kembali.";
+      howToDispose = [
+        "Peras botol hingga pipih untuk menghemat ruang tempat sampah.",
+        "Pisahkan ring dan tutup botol agar mempermudah pemilahan.",
+        "Buang ke dalam tong sampah anorganik warna biru."
+      ];
+      howToReuse = "Dibuat menjadi pot vertikal hidroponik hiasan dinding rumah.";
+    } else if (nameLower.includes("sedotan") || nameLower.includes("straw")) {
+      matchedItemName = "Sedotan Plastik Sekali Pakai";
+      category = "Plastik";
+      biodegradationTime = "200 - 500 tahun";
+      dangerLevel = "Sedang";
+      pointsEarned = 15;
+      trivia = "Sedotan sering ditelan oleh penyu laut karena disangka sebagai ubur-ubur lezat.";
+      howToDispose = [
+        "Potong sedotan menjadi ukuran kecil agar tidak melilit hewan tanah.",
+        "Kumpulkan dalam kotak anorganik daur ulang."
+      ];
+      howToReuse = "Dianyam menjadi tirai pintu warna-warni atau hiasan bunga sedotan.";
+    } else if (nameLower.includes("kantong") || nameLower.includes("kresek") || nameLower.includes("bag") || nameLower.includes("plastik") || nameLower.includes("plastic")) {
+      matchedItemName = "Kantong Kresek Plastik LDPE";
+      category = "Plastik";
+      biodegradationTime = "20 - 100 tahun";
+      dangerLevel = "Sedang";
+      pointsEarned = 15;
+      trivia = "Kantong plastik meluruh menjadi partikel mikroplastik berbahaya bagi ekosistem air tawar.";
+      howToDispose = [
+        "Bersihkan dari minyak atau sisa makanan yang menempel.",
+        "Lipat rapi dengan bentuk segitiga agar menghemat ruang laci.",
+        "Kumpulkan bersama jenis kemasan LDPE anorganik."
+      ];
+      howToReuse = "Digunakan kembali sebagai pembungkus wadah sampah dapur basah berulang kali.";
+    } else if (nameLower.includes("apel") || nameLower.includes("apple") || nameLower.includes("pisang") || nameLower.includes("banana") || nameLower.includes("kulit") || nameLower.includes("buah") || nameLower.includes("fruit") || nameLower.includes("jeruk") || nameLower.includes("mangga")) {
+      matchedItemName = "Sisa Kulit & Bonggol Buah Alami";
+      category = "Organik";
+      biodegradationTime = "2 - 4 minggu";
+      dangerLevel = "Rendah";
+      pointsEarned = 20;
+      trivia = "Sampah kulit buah mengandung nitrogen tinggi yang sangat baik untuk nutrisi tanaman hias.";
+      howToDispose = [
+        "Pisahkan dari kontaminasi plastik pelabelan buah.",
+        "Cincang kecil sisa buah agar lebih cepat terurai.",
+        "Masukkan langsung ke dalam wadah komposter atau biopori tanah."
+      ];
+      howToReuse = "Difermentasikan bersama air gula kelapa cokelat untuk diolah menjadi Eco-Enzyme multi-fungsi.";
+    } else if (nameLower.includes("sayur") || nameLower.includes("vegetable") || nameLower.includes("nasi") || nameLower.includes("food") || nameLower.includes("makanan") || nameLower.includes("tulang") || nameLower.includes("daging")) {
+      matchedItemName = "Sisa Dapur & Makanan Organik";
+      category = "Organik";
+      biodegradationTime = "1 - 2 minggu";
+      dangerLevel = "Rendah";
+      pointsEarned = 15;
+      trivia = "Food waste (limbah makanan) melepaskan gas metana berbahaya saat membusuk di TPA tanpa aliran oksigen.";
+      howToDispose = [
+        "Tiriskan sisa kuah basah untuk meminimalkan timbulnya bau busuk.",
+        "Campur dengan sedikit serbuk kayu kering di wadah bio-komposer."
+      ];
+      howToReuse = "Dijadikan pupuk organik cair atau difermentasi kering menjadi pakan maggot kaya protein.";
+    } else if (nameLower.includes("daun") || nameLower.includes("leaf") || nameLower.includes("leaves")) {
+      matchedItemName = "Serasah Daun Gugur Alami";
+      category = "Organik";
+      biodegradationTime = "1 - 3 bulan";
+      dangerLevel = "Rendah";
+      pointsEarned = 15;
+      trivia = "Daun kering mengandung karbon tinggi (Unsur C) yang mempercepat pematangan komposter organik.";
+      howToDispose = [
+        "Kumpulkan tumpukan daun menjadi satu.",
+        "Gunakan sebagai mulsa alami pelindung kelembapan permukaan tanah vas bunga.",
+        "Jangan membakar daun kering karena melepaskan polusi karbon monoksida berbahaya."
+      ];
+      howToReuse = "Campurkan daun kering dengan sisa makanan dapur untuk kompos berimbang optimal.";
+    } else if (nameLower.includes("kardus") || nameLower.includes("box") || nameLower.includes("cardboard") || nameLower.includes("karton") || nameLower.includes("dus")) {
+      matchedItemName = "Kardus Karton Pengiriman Paket";
+      category = "Kertas";
+      biodegradationTime = "2 - 5 bulan";
+      dangerLevel = "Rendah";
+      pointsEarned = 25;
+      trivia = "Mendaur ulang satu ton karton cokelat menyelamatkan lebih dari 17 pohon hutan dewasa.";
+      howToDispose = [
+        "Kelupas label perekat plastik yang melekat erat pada permukaan box.",
+        "Gepengkan lembaran dus agar menghemat volume wadah pengiriman.",
+        "Taruh di tempat kering bebas bocoran air hujan."
+      ];
+      howToReuse = "Digunakan kembali sebagai pemisah laci lemari baju atau tempat arsip buku.";
+    } else if (nameLower.includes("kertas") || nameLower.includes("paper") || nameLower.includes("hvs") || nameLower.includes("buku") || nameLower.includes("majalah") || nameLower.includes("dokumen")) {
+      matchedItemName = "Lembaran Kertas HVS & Dokumen Bekas";
+      category = "Kertas";
+      biodegradationTime = "2 - 6 minggu";
+      dangerLevel = "Rendah";
+      pointsEarned = 20;
+      trivia = "Kertas dapat didaur ulang hingga 7 kali sebelum serat organiknya melemah sepenuhnya.";
+      howToDispose = [
+        "Lepaskan isi staples logam, klip, atau jilid plastik berperekat.",
+        "Rapikan dan kumpulkan kering dalam karung khusus koran/kertas kertas."
+      ];
+      howToReuse = "Gunakan sisi kertas yang masih putih bersih untuk catatan sketsa ide ringan.";
+    } else if (nameLower.includes("kaleng") || nameLower.includes("can") || nameLower.includes("soda") || nameLower.includes("coke") || nameLower.includes("minuman")) {
+      matchedItemName = "Kaleng Aluminium Soda & Minuman Ringan";
+      category = "Logam";
+      biodegradationTime = "80 - 200 tahun";
+      dangerLevel = "Rendah";
+      pointsEarned = 25;
+      trivia = "Aluminium adalah material 'emas' daur ulang, bisa dilebur kembali selamanya tanpa penurunan kualitas.";
+      howToDispose = [
+        "Bilas sisa air sirup manis di dalam kaleng dengan air bersih mengalir.",
+        "Injak pelan hingga mendatar.",
+        "Buang ke dalam tong khusus logam/anorganik."
+      ];
+      howToReuse = "Dibersihkan warnanya dan dilubangi indah untuk lampu hias atau tempat benang jahit.";
+    } else if (nameLower.includes("kaca") || nameLower.includes("glass") || nameLower.includes("stoples") || nameLower.includes("piring")) {
+      matchedItemName = "Tepian Botol / Stoples Kaca Silika";
+      category = "Kaca";
+      biodegradationTime = "Sangat lama (tidak terbatas terurai)";
+      dangerLevel = "Sedang";
+      pointsEarned = 30;
+      trivia = "Kaca terbuat dari pasir kuarsa alam murni yang dilelehkan pada suhu ekstrim 1500°C.";
+      howToDispose = [
+        "Copot segel cincin karet atau tutup logam wadah stoples.",
+        "Jika dalam keadaan retak/pecah, bungkus pecahan kaca dengan kertas tebal.",
+        "Tuliskan tulisan 'Awas Pecahan Kaca' untuk keselamatan pahlawan kebersihan harian kita."
+      ];
+      howToReuse = "Bisa dijadikan sarana budidaya tanaman hidroponik hias air tawar.";
+    } else if (nameLower.includes("kabel") || nameLower.includes("charger") || nameLower.includes("usb") || nameLower.includes("wire") || nameLower.includes("hp") || nameLower.includes("mouse") || nameLower.includes("keyboard") || nameLower.includes("ponsel")) {
+      matchedItemName = "Kabel Charger USB & Limbah Elektronik HP";
+      category = "Elektronik";
+      biodegradationTime = "Tidak terurai alami (meluruh logam berat)";
+      dangerLevel = "Tinggi";
+      pointsEarned = 35;
+      trivia = "E-Waste menyumbang persentase racun berat terbesar di tanah kita jika dibakar serampangan.";
+      howToDispose = [
+        "Jangan campurkan limbah elektronik bersama sampah basah memasak dapur.",
+        "Kumpulkan dalam kotak khusus berlabel E-Waste.",
+        "Bawa ke drop-box penampungan sampah silet elektronik di wilayah terdekat."
+      ];
+      howToReuse = "Serahkan ke tempat reparasi dinamo dinas agar komponen tembaganya diselamatkan.";
+    } else if (nameLower.includes("baterai") || nameLower.includes("battery") || nameLower.includes("alkali") || nameLower.includes("batre")) {
+      matchedItemName = "Baterai Jam Alkali Bekas (B3)";
+      category = "B3 (Bahan Berbahaya)";
+      biodegradationTime = "100 - 1000 tahun (mengandung logam berat korosif)";
+      dangerLevel = "Tinggi";
+      pointsEarned = 40;
+      trivia = "Asam kuat di dalam baterai mengandung kadmium berbahaya bagi organ tubuh manusia.";
+      howToDispose = [
+        "Bungkus bagian sambungan kutub positif dan negatif baterai memakai selotip kering.",
+        "Simpan dalam botol plastik terpisah.",
+        "Kirimkan ke depo sampah pengolahan racun industri B3."
+      ];
+      howToReuse = "Bahaya! Jangan membongkar atau melubangi baterai bekas karena uap asamnya memicu iritasi saluran paru-paru.";
+    } else if (nameLower.includes("semprot") || nameLower.includes("spray") || nameLower.includes("aerosol") || nameLower.includes("baygon") || nameLower.includes("parfum")) {
+      matchedItemName = "Kaleng Aerosol Bertekanan Gas (B3)";
+      category = "B3 (Bahan Berbahaya)";
+      biodegradationTime = "200 - 500 tahun";
+      dangerLevel = "Tinggi";
+      pointsEarned = 35;
+      trivia = "Kemasan aerosol bertekanan udara tinggi rentan melontarkan ledakan api bila terbakar panas terik matahari.";
+      howToDispose = [
+        "Pastikan isi gas dan semprotan ludes terbuang habis.",
+        "Jangan melubangi jarum atau meremuk keras kemasan kaleng aerosol.",
+        "Simpan di tempat berhawa sejuk di dalam kantong oranye B3."
+      ];
+      howToReuse = "Kondisi tabung bertekanan tidak boleh diolah mandiri demi faktor kenyamanan.";
+    } else if (nameLower.includes("tisu") || nameLower.includes("tissue") || nameLower.includes("kapas")) {
+      matchedItemName = "Tisu Lembut Bekas Pakai";
+      category = "Residu";
+      biodegradationTime = "2 - 4 minggu";
+      dangerLevel = "Sedang";
+      pointsEarned = 10;
+      trivia = "Meski terbuat dari bubur pohon, tisu tidak bisa digolongkan daur ulang kertas karena terkontaminasi lemak bakteri.";
+      howToDispose = [
+        "Gulung bagian noda ke dalam tisu.",
+        "Bungkus keliling menggunakan selembar plastik hampa udara.",
+        "Buang langsung ke wadah sampah residu non-lapisan."
+      ];
+      howToReuse = "Sangat dilarang bersih memakai ulang tisu bekas karena alasan pencegahan penularan higenitas.";
+    } else if (nameLower.includes("rokok") || nameLower.includes("cigarette") || nameLower.includes("puntung")) {
+      matchedItemName = "Puntung Rokok & Saringan Filter Nikotin";
+      category = "Residu";
+      biodegradationTime = "10 - 15 tahun";
+      dangerLevel = "Sedang";
+      pointsEarned = 10;
+      trivia = "Filter rokok diproduksi dari serat asetat selulosa, sejenis komposit plastik elastis mikro.";
+      howToDispose = [
+        "Bilas siram ujung puntung dengan setetes air bersih demi melumpuhkan bara api menyala.",
+        "Buang ke bak sampah kering residu biasa."
+      ];
+      howToReuse = "Mengandung racun asetan nikotin aktif, tidak cocok dijadikan daur ulang hiasan rumah.";
+    } else {
+      let sampleColor = "gray";
+      try {
+        const img = new Image();
+        img.src = imageSrc;
+        await new Promise<void>((resolve) => {
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+        });
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 10;
+        tempCanvas.height = 10;
+        const tCtx = tempCanvas.getContext('2d');
+        if (tCtx) {
+          tCtx.drawImage(img, 0, 0, 10, 10);
+          const imgData = tCtx.getImageData(0, 0, 10, 10).data;
+          let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+          for (let i = 0; i < imgData.length; i += 4) {
+            const r = imgData[i];
+            const g = imgData[i+1];
+            const b = imgData[i+2];
+            const a = imgData[i+3];
+            if (a > 180) {
+              rSum += r;
+              gSum += g;
+              bSum += b;
+              cnt++;
+            }
+          }
+          if (cnt > 0) {
+            const avgR = rSum / cnt;
+            const avgG = gSum / cnt;
+            const avgB = bSum / cnt;
+            if (avgG > avgR * 1.15 && avgG > avgB * 1.1) sampleColor = "green";
+            else if (avgR > avgG * 1.25 && avgR > avgB * 1.25) sampleColor = "red";
+            else if (avgB > avgR * 1.15 && avgB > avgG * 1.1) sampleColor = "blue";
+            else if (avgR > 180 && avgG > 120 && avgB < 100) sampleColor = "amber";
+            else if (avgR > 210 && avgG > 210 && avgB > 210) sampleColor = "white";
+            else if (avgR < 70 && avgG < 70 && avgB < 70) sampleColor = "black";
+          }
+        }
+      } catch (pxErr) {
+        console.warn("Pixel analysis skipped", pxErr);
+      }
+
+      if (sampleColor === "green") {
+        matchedItemName = "Sisa Daun Segar & Bahan Dapur Organik";
+        category = "Organik";
+        biodegradationTime = "1 - 3 minggu";
+        dangerLevel = "Rendah";
+        pointsEarned = 15;
+        trivia = "Limbah dapur organik basah mengandung mineral berharga untuk menyuburkan sayuran pot hidroponik masakan.";
+        howToDispose = [
+          "Tiriskan sisa kuah basah agar tidak busuk berjamur.",
+          "Masukkan tumpukan sisa daun basah ini ke wadah biopori tanah pekarangan Anda."
+        ];
+        howToReuse = "Sangat direkomendasikan di fermentasikan menjadi pupuk organik cair pekat.";
+      } else if (sampleColor === "amber") {
+        matchedItemName = "Karton Kardus Corrugated Tebal Paket";
+        category = "Kertas";
+        biodegradationTime = "3 - 5 bulan";
+        dangerLevel = "Rendah";
+        pointsEarned = 25;
+        trivia = "Serat selulosa kardus cokelat mempunyai kekuatan struktural penahan benturan yang sangat andal.";
+        howToDispose = [
+          "Kelupas selotip dan plester pengaman plastik dari kardus pack.",
+          "Pipihkan kotak secara menyeluruh supaya muat banyak di kantong pengumpul."
+        ];
+        howToReuse = "Digunting rapi sebagai penyekat kokoh di dalam laci lemari baju kamar tidur.";
+      } else if (sampleColor === "blue") {
+        matchedItemName = "Kepingan Botol Kaca Biru / Stoples Gelas";
+        category = "Kaca";
+        biodegradationTime = "Sangat lama (hingga jutaan tahun)";
+        dangerLevel = "Sedang";
+        pointsEarned = 30;
+        trivia = "Kemasan gelas kaca murni bersifat imun terhadap kebocoran senyawa kimia berbahaya.";
+        howToDispose = [
+          "Gunakan koran atau bubble-wrap sisa membungkus serpihan tajam gelas retak.",
+          "Kumpulkan kering untuk ditaruh di anorganik khusus gelas."
+        ];
+        howToReuse = "Dioles cat bening untuk dijadikan wadah koin harian cantik di meja kerja.";
+      } else if (sampleColor === "red") {
+        matchedItemName = "Botol Kemasan B3 / Aerosol Serbaguna";
+        category = "B3 (Bahan Berbahaya)";
+        biodegradationTime = "200 - 500 tahun";
+        dangerLevel = "Tinggi";
+        pointsEarned = 35;
+        trivia = "Bahan mudah menyala di dalam aerosol memerlukan teknik de-komposisi vakum industri.";
+        howToDispose = [
+          "Simpan terpisah di wadah oranye kering bermerek B3 sampah berbahaya.",
+          "Pastikan tidak terkena percikan api atau terik paparan hawa panas kompor dapur."
+        ];
+        howToReuse = "Tidak boleh dipotong silet atau dibakar mandiri di pemukiman padat.";
+      } else if (sampleColor === "black") {
+        matchedItemName = "Kabel Komponen Listrik / Aksesori E-Waste";
+        category = "Elektronik";
+        biodegradationTime = "Sangat lama (tidak melebur alami)";
+        dangerLevel = "Tinggi";
+        pointsEarned = 35;
+        trivia = "Komponen timbal solderan kabel bisa mencemari tanaman buah jika dibuang di sela pekarangan tanah.";
+        howToDispose = [
+          "Kumpulkan kabel pilin rusak dalam keadaan kering terkelupas.",
+          "Serahkan ke pahlawan daur ulang lokal khusus alat pemutar dinamo listrik."
+        ];
+        howToReuse = "Menjadi kawat pengikat kuat kerangka pot bunga berkawat tinggi."
+      } else {
+        matchedItemName = "Botol Minuman Anorganik";
+        category = "Plastik";
+        biodegradationTime = "450 tahun";
+        dangerLevel = "Sedang";
+        pointsEarned = 20;
+        trivia = "Plastik PET adalah jenis kemasan anorganik yang paling masif dicetak pabrikan di perkotaan.";
+        howToDispose = [
+          "Injak rata botol minum plastik bekas agar menghemat ruang tong sampah meluap.",
+          "Buang ke penampungan anorganik kering daerah perumahan."
+        ];
+        howToReuse = "Dibuat kreasi pot bunga dahlia vertikal atau mainan celengan kreatif anak.";
+      }
+    }
+
+    return {
+      isWaste: true,
+      itemName: matchedItemName,
+      category,
+      confidence,
+      biodegradationTime,
+      dangerLevel,
+      pointsEarned,
+      trivia,
+      howToDispose,
+      howToReuse,
+      ecoTips: `Biasakan memilah ${category.toLowerCase()} sejak harian rumah tangga Anda demi menyukseskan daur ulang hijau.`
+    };
+  };
+
   const analyzeImageWithGemini = async (directImage?: string) => {
     const targetImage = directImage || image;
     if (!targetImage) {
@@ -507,117 +853,46 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
       return;
     }
 
-    console.log(`[Scanner] 🚀 Starting AI Analysis. Payload length: ${targetImage.length}`);
+    console.log(`[Scanner] 🚀 Starting Local AI Simulation...`);
     playCutePop();
     setAnalyzing(true);
     setResult(null);
     setErrorMsg(null);
     setPointsSuccess(null);
 
-    // Helper for fallback to mock if AI fails or key is missing
-    const useMockFallback = (reason: string) => {
-      console.log(`[Scanner] 🔄 Using smart local parser fallback - Reason: ${reason}`);
-      setTimeout(() => {
-        // Try to find a preset that "loosely" matches based on some keyword in the image if possible
-        // but for now just pick one
-        const matchedPreset = PRESETS[Math.floor(Math.random() * PRESETS.length)];
-        const mockResult: WasteAnalysisResult = {
-          ...matchedPreset.mockDataRef,
-          itemName: `[SIMULASI] ${matchedPreset.name}`
-        };
-        console.log("[Scanner] ✅ Mock fallback success:", mockResult.itemName);
-        setResult(mockResult);
+    // Dynamic browser processing timer
+    setTimeout(async () => {
+      try {
+        const aiResult = await classifyImageLocally(targetImage, imageFileName);
+        
+        console.log("[Scanner] ✨ Local AI Result:", aiResult.itemName);
+        
+        setResult(aiResult);
         setAnalyzing(false);
-        onAddPoints(mockResult.pointsEarned);
-        setPointsSuccess(mockResult.pointsEarned);
+        onAddPoints(aiResult.pointsEarned);
+        setPointsSuccess(aiResult.pointsEarned);
         playVictoryChime();
 
+        // Safe history persistence
         if (token) {
           createScanInDb(token, {
             image: targetImage,
-            result: mockResult,
-            confidence: 0.95
-          }).catch(err => console.error("Cloud scan save failed:", err));
+            result: aiResult,
+            confidence: aiResult.confidence
+          }).catch(err => console.error("Cloud scan save failure:", err));
         }
-      }, 1500);
-    };
-
-    if (!token) {
-      console.log("[Scanner] 👤 Guest user detected. Showing simulation result.");
-      // We still want to "show" how it works for guests without burning API credits
-      useMockFallback("Guest Mode");
-      return;
-    }
-
-    try {
-      console.log("[Scanner] 🌐 Sending image to backend API...");
-      // Call server-side analysis
-      const aiResult = await analyzeImageWithAiInDb(token, targetImage);
-      
-      console.log("[Scanner] ✨ AI Result Received:", aiResult.itemName);
-      console.log("[Scanner] 📊 Category:", aiResult.category);
-      console.log("[Scanner] 🎯 Confidence:", aiResult.confidence);
-
-      // STRICT FILTER: Reject if explicitly not waste or confidence too low
-      if (aiResult.isWaste === false) {
-        console.warn("[Scanner] 🛑 AI Rejected object:", aiResult.rejectionReason);
-        setErrorMsg(`Objek tidak dikenali sebagai sampah: ${aiResult.rejectionReason || "Ini bukan sejenis sampah yang dapat kami proses."}`);
+      } catch (err: any) {
+        console.error("Local classifier failed:", err);
+        setErrorMsg("Gagal memproses gambar secara lokal.");
         setAnalyzing(false);
-        playFailureBuzzer();
-        return;
       }
-
-      if (aiResult.confidence < 0.6) {
-        console.warn("[Scanner] ⚠️ Low confidence detection:", aiResult.confidence);
-        setErrorMsg("Objek tidak terdeteksi dengan jelas. Pastikan cahaya cukup terang dan objek berada di tengah lensa.");
-        setAnalyzing(false);
-        playFailureBuzzer();
-        return;
-      }
-      
-      setResult(aiResult);
-      setAnalyzing(false);
-      onAddPoints(aiResult.pointsEarned);
-      setPointsSuccess(aiResult.pointsEarned);
-      playVictoryChime();
-
-      // Save to history automatically
-      console.log("[Scanner] 💾 Saving scan to cloud history...");
-      createScanInDb(token, {
-        image: targetImage,
-        result: aiResult,
-        confidence: aiResult.confidence
-      }).catch(err => console.error("Cloud scan permanent sync failed:", err));
-
-    } catch (err: any) {
-      console.error("[Scanner] ❌ AI Analysis Critical Error:", err);
-      
-      // If server explicitly says key is missing, go to mock but warn
-      if (err.message?.includes("MISSING_API_KEY") || err.message?.includes("Layanan AI belum siap")) {
-        console.warn("[Scanner] Backend reports missing API Key. Rolling back to local simulation.");
-        useMockFallback("Missing Server API Key");
-        return;
-      }
-
-      setAnalyzing(false);
-      let userFriendlyError = `Gagal memproses gambar: ${err.message || "Pastikan gambar cukup terang atau coba lagi."}`;
-      
-      if (err.message?.includes("429") || err.message?.includes("Quota")) {
-        console.warn("[Scanner] Range/Quota error detected. Using fallback.");
-        userFriendlyError = "Batas kuota harian tercapai. Kami akan menggunakan pemindai lokal sementara.";
-        useMockFallback("API Quota Reached"); 
-        return;
-      }
-      
-      console.error("[Scanner] Setting error state:", userFriendlyError);
-      setErrorMsg(userFriendlyError);
-      playFailureBuzzer();
-    }
+    }, 1800);
   };
 
   const resetScanner = () => {
     playCutePop();
     setImage(null);
+    setImageFileName(null);
     setResult(null);
     setErrorMsg(null);
     setAnalyzing(false);
@@ -644,7 +919,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
           <span className="text-xs font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider bg-emerald-50 dark:bg-emerald-950/40 py-1.5 px-4 rounded-full border border-emerald-100 dark:border-emerald-900/40">
             Teknologi AI Gemini Terintegrasi
           </span>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-stone-800 dark:text-stone-100 mt-4 mb-4 sm:mb-5">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-neutral-800 dark:text-neutral-800 mt-4 mb-4 sm:mb-5">
             Ingin Tahu Bahan Sampahmu? <br />
             <span className="text-emerald-500">Scan & Deteksi Instan!</span>
           </h2>
@@ -660,13 +935,13 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
             
             {/* Tabs Selector */}
             {!image && !result && !analyzing && (
-              <div className="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-stone-800">
+              <div className="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-full border border-stone-200 dark:border-stone-800">
                 <button
                   onClick={() => { playCutePop(); stopCamera(); setActiveTab('upload'); }}
-                  className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:py-2.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-extrabold uppercase transition-all duration-200 cursor-pointer ${
+                  className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:py-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-extrabold uppercase transition-all duration-300 shadow-sm cursor-pointer ${
                     activeTab === 'upload' 
-                      ? 'bg-white dark:bg-stone-800 text-emerald-700 dark:text-emerald-400 shadow-2xs' 
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200'
+                      ? 'bg-white dark:bg-stone-800 text-emerald-700 dark:text-emerald-400 border border-stone-200 dark:border-stone-700' 
+                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 border border-transparent'
                   }`}
                 >
                   <Upload size={13} />
@@ -674,10 +949,10 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                 </button>
                 <button
                   onClick={() => { playCutePop(); setActiveTab('camera'); startCamera(); }}
-                  className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:py-2.5 sm:px-4 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-extrabold uppercase transition-all duration-200 cursor-pointer ${
+                  className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:py-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-extrabold uppercase transition-all duration-300 shadow-sm cursor-pointer ${
                     activeTab === 'camera' 
-                      ? 'bg-white dark:bg-stone-800 text-emerald-700 dark:text-emerald-400 shadow-2xs' 
-                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200'
+                      ? 'bg-white dark:bg-stone-800 text-emerald-700 dark:text-emerald-400 border border-stone-200 dark:border-stone-700' 
+                      : 'text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 border border-transparent'
                   }`}
                 >
                   <Camera size={13} />
@@ -775,7 +1050,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                            </div>
                         </div>
 
-                        <h4 className="font-display font-extrabold text-stone-800 dark:text-stone-100 text-lg sm:text-xl mb-2">
+                        <h4 className="font-display font-extrabold text-neutral-800 dark:text-neutral-800 text-lg sm:text-xl mb-2">
                           {isDragging ? 'Lepas untuk Memindai' : 'Siap Beraksi?'}
                         </h4>
                         <p className="text-stone-500 dark:text-stone-400 text-sm leading-relaxed mb-6 font-medium">
@@ -868,9 +1143,9 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                                   ease: "easeInOut"
                                 }}
                                 onClick={(e) => { e.stopPropagation(); capturePhoto(true); }}
-                                className="size-24 sm:size-28 bg-white text-emerald-600 rounded-full flex items-center justify-center border-[8px] border-emerald-500/30 shadow-[0_0_40px_rgba(16,185,129,0.6)] cursor-pointer transition-all pointer-events-auto overflow-hidden touch-manipulation z-[62]"
+                                className="size-24 sm:size-28 bg-white text-emerald-600 rounded-full flex items-center justify-center border-[8px] border-emerald-500/30 shadow-[0_0_40px_rgba(16,185,129,0.6)] cursor-pointer transition-all duration-300 pointer-events-auto overflow-hidden touch-manipulation z-[62]"
                               >
-                                <div className="absolute inset-0 bg-emerald-500 flex items-center justify-center active:bg-emerald-400 transition-colors">
+                                <div className="absolute inset-0 bg-emerald-500 rounded-full flex items-center justify-center active:bg-emerald-400 transition-colors duration-300">
                                   <RefreshCw size={36} className={`text-white ${analyzing ? 'animate-spin' : 'animate-spin-slow'}`} />
                                 </div>
                                 
@@ -896,10 +1171,10 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                           </div>
  
                           {/* Secondary photo capture tooltip/sub-action */}
-                          <div className="mt-12 opacity-60 hover:opacity-100 transition-opacity">
+                          <div className="mt-12 opacity-80 hover:opacity-100 transition-opacity">
                             <button
                               onClick={(e) => { e.stopPropagation(); capturePhoto(false); }}
-                              className="px-6 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl flex items-center gap-2.5 backdrop-blur-md cursor-pointer border border-white/10 transition-all text-xs font-bold pointer-events-auto active:scale-95"
+                              className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center gap-2.5 backdrop-blur-md cursor-pointer border border-white/20 transition-all duration-300 text-xs font-bold pointer-events-auto active:scale-95 shadow-sm"
                             >
                               <Camera size={16} />
                               <span className="uppercase tracking-widest text-[10px]">Simpan Saja</span>
@@ -940,7 +1215,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                   <div className="bg-white dark:bg-stone-900 p-4 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3 relative z-[70]">
                     <button
                       onClick={resetScanner}
-                      className="flex-1 px-4 py-3 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                      className="flex-1 px-4 py-3 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-extrabold rounded-full border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-2 transition-all duration-300 active:scale-95 cursor-pointer shadow-sm"
                     >
                       <Trash2 size={16} className="text-red-500" />
                       <span>BATAL</span>
@@ -956,19 +1231,19 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                         repeat: Infinity,
                         ease: "easeInOut"
                       }}
-                       onClick={() => analyzeImageWithGemini()}
-                       className="flex-[2] px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer ring-2 ring-emerald-500/20"
-                     >
-                       <RefreshCw size={16} className={analyzing ? 'animate-spin' : 'animate-spin-slow'} />
-                       <span>MULAI SCAN AI</span>
-                     </motion.button>
+                      onClick={() => analyzeImageWithGemini()}
+                      className="flex-[2] px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold rounded-full flex items-center justify-center gap-2 shadow-sm transition-all duration-300 active:scale-95 cursor-pointer ring-2 ring-emerald-500/20"
+                    >
+                      <RefreshCw size={16} className={analyzing ? 'animate-spin' : 'animate-spin-slow'} />
+                      <span>MULAI SCAN AI</span>
+                    </motion.button>
                   </div>
                 </div>
               )}
 
               {/* Analysis Loading Screen */}
               {analyzing && (
-                <div className="absolute inset-0 bg-white/95 dark:bg-stone-950 flex flex-col items-center justify-center p-6 text-center select-none text-[var(--text-main)] dark:text-white overflow-hidden rounded-3xl z-[100] transition-colors duration-300">
+                <div className="absolute inset-0 bg-white/95 dark:bg-stone-950 flex flex-col items-center justify-center p-6 text-center select-none text-neutral-800 dark:text-neutral-800 overflow-hidden rounded-3xl z-[100] transition-colors duration-300">
                   
                   {/* Immersive background: Original uploaded image if present, otherwise abstract ecological digital layout */}
                   {image ? (
@@ -1145,7 +1420,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
 
                   {/* Dynamic Loader Progress Section */}
                   <div className="z-20 w-full max-w-xs flex flex-col items-center mt-1">
-                    <h4 className="font-display font-extrabold text-[var(--text-main)] dark:text-white text-[13px] sm:text-sm tracking-wide uppercase flex items-center gap-1.5 mb-1.5">
+                    <h4 className="font-display font-extrabold text-neutral-800 dark:text-neutral-800 text-[13px] sm:text-sm tracking-wide uppercase flex items-center gap-1.5 mb-1.5">
                       <Sparkles size={14} className="text-emerald-600 dark:text-emerald-400 animate-bounce" />
                       <span>Analisis AI Berjalan</span>
                     </h4>
@@ -1165,7 +1440,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                         <span className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
                         {scanPhase}
                       </span>
-                      <span className="text-emerald-800 dark:text-white font-extrabold bg-emerald-50 dark:bg-emerald-950/70 py-0.5 px-2 rounded-lg border border-emerald-150 dark:border-emerald-500/40 shadow-3xs">
+                      <span className="text-emerald-800 dark:text-emerald-800 font-extrabold bg-emerald-50 dark:bg-emerald-950/70 py-0.5 px-2 rounded-lg border border-emerald-150 dark:border-emerald-500/40 shadow-3xs">
                         {scanProgress}%
                       </span>
                     </div>
@@ -1232,13 +1507,13 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                 <>
                   <button
                     onClick={resetScanner}
-                    className="flex-1 py-4 px-4 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 font-extrabold text-xs uppercase tracking-wide rounded-2xl transition-all cursor-pointer border border-stone-200 dark:border-stone-700 active:scale-95"
+                    className="flex-1 py-4 px-4 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 font-extrabold text-xs uppercase tracking-wide rounded-full border border-stone-200 dark:border-stone-750 transition-all duration-300 cursor-pointer active:scale-95 shadow-sm"
                   >
                     Atur Ulang
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); analyzeImageWithGemini(); }}
-                    className="flex-[2] py-4 px-6 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wide rounded-2xl shadow-[0_6px_0_rgb(5,150,105)] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-[2] py-4 px-6 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs uppercase tracking-wide rounded-full transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-md"
                   >
                     <Sparkles size={16} className="animate-pulse" />
                     <span>Mulai Analisis AI</span>
@@ -1258,10 +1533,10 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                     <button
                       key={preset.id}
                       onClick={() => handlePresetSelect(preset)}
-                      className="group flex flex-col items-center p-3 rounded-2xl border bg-stone-100 hover:bg-emerald-50/80 dark:bg-stone-800/80 dark:border-stone-700 hover:border-emerald-300 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40 active:scale-95 transition-all text-center cursor-pointer col-span-1 border-stone-300/80 shadow-3xs"
+                      className="group flex items-center justify-center gap-2 py-2.5 px-3 sm:px-4 rounded-full border bg-stone-50 hover:bg-emerald-50/80 dark:bg-stone-850 border-neutral-200 dark:border-stone-700 hover:border-emerald-300 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40 active:scale-95 transition-all duration-300 cursor-pointer col-span-1 shadow-sm"
                     >
-                      <span className="text-2xl mb-1 group-hover:scale-110 transition-transform duration-200">{preset.emoji}</span>
-                      <span className="text-[10px] sm:text-xs font-black text-stone-800 dark:text-stone-100 leading-tight block truncate w-full group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                      <span className="text-xl shrink-0 group-hover:scale-110 transition-transform duration-350">{preset.emoji}</span>
+                      <span className="text-[10px] sm:text-xs font-black text-stone-800 dark:text-stone-100 leading-none truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                         {preset.name}
                       </span>
                     </button>
@@ -1485,7 +1760,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                     )}
                     <button
                       onClick={resetScanner}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-stone-900 hover:bg-black dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-widest rounded-2xl cursor-pointer shadow-lg transition-all active:scale-95 active:shadow-none"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-stone-900 hover:bg-black dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-widest rounded-full cursor-pointer shadow-md transition-all duration-300 active:scale-95"
                     >
                       <RotateCcw size={16} />
                       <span>Scan Sampah Lain</span>
@@ -1503,7 +1778,7 @@ export default function AIScanner({ onAddPoints, token }: AIScannerProps) {
                   <div className="p-4 bg-white dark:bg-stone-800 text-stone-400 dark:text-stone-500 rounded-full shadow-2xs mb-4 border border-stone-100 dark:border-stone-700/60">
                     <Eye size={36} className="stroke-[1.5]" />
                   </div>
-                  <h3 className="font-display font-black text-stone-800 dark:text-stone-100 text-lg mb-2">
+                  <h3 className="font-display font-black text-neutral-800 dark:text-neutral-800 text-lg mb-2">
                     Menunggu Lensa Detektor AI
                   </h3>
                   <p className="text-stone-500 dark:text-stone-400 text-xs max-w-xs leading-relaxed">

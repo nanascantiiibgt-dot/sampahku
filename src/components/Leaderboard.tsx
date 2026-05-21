@@ -8,24 +8,35 @@ import { motion, AnimatePresence } from 'motion/react';
 import { LeaderboardUser } from '../types';
 import { Trophy, Star, Medal, Sparkles, UserPlus, Flame, Search, ChevronUp, UserCheck, X } from 'lucide-react';
 import { playCutePop, playSuccessChirp } from '../lib/audioService';
-
-const DEFAULT_USERS: LeaderboardUser[] = [
-  { rank: 1, name: 'Bimo Kompos King', points: 950, avatar: '🦊', level: 14, badge: 'Raja Kompos' },
-  { rank: 2, name: 'Kania Recycle Queen', points: 880, avatar: '🐼', level: 13, badge: 'Srikandi Plastik' },
-  { rank: 3, name: 'Doni Botol Ranger', points: 720, avatar: '🐯', level: 11, badge: 'Duta PET' },
-  { rank: 4, name: 'Rara Sobat Hijau', points: 540, avatar: '🐸', level: 8, badge: 'Pecinta Kompos' },
-  { rank: 5, name: 'Adi Bumi Lestari', points: 410, avatar: '🐨', level: 6, badge: 'Kadet Hijau' }
-];
+import { getLeaderboardFromDb } from '../services/apiService';
+import UserAvatar from './UserAvatar';
 
 interface LeaderboardProps {
   userScore: number;
 }
 
 export default function Leaderboard({ userScore }: LeaderboardProps) {
-  const [users, setUsers] = useState<LeaderboardUser[]>(DEFAULT_USERS);
+  const [users, setUsers] = useState<LeaderboardUser[]>([]);
   const [username, setUsername] = useState('');
   const [registered, setRegistered] = useState(false);
   const [justRanked, setJustRanked] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  React.useEffect(() => {
+    getLeaderboardFromDb()
+      .then(res => {
+        setUsers(res.map(u => ({
+          rank: u.rank,
+          name: u.username,
+          points: u.xp,
+          avatar: u.avatar,
+          level: u.level,
+          badge: getBadgeTitle(u.xp)
+        })));
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
 
   // Auto calculate and position user in active standings list
   const getAppendedStandings = (): LeaderboardUser[] => {
@@ -159,7 +170,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
 
         {/* Column 2: Avatar & Name & Badge */}
         <div className="col-span-6 flex items-center gap-2 sm:gap-3 min-w-0">
-          <span className="text-xl sm:text-2xl select-none shrink-0" role="img">{user.avatar}</span>
+          <UserAvatar avatar={user.avatar} size="custom" className="text-xl sm:text-2xl w-8 h-8 sm:w-10 sm:h-10" />
           <div className="flex flex-col min-w-0 truncate pr-1">
             <span className={`text-[11px] sm:text-xs md:text-sm font-bold truncate flex items-center gap-1 sm:gap-1.5 ${
               isUser ? 'text-emerald-800 dark:text-emerald-300 font-extrabold' : 'text-stone-800 dark:text-stone-200'
@@ -189,7 +200,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
           animate={{ scale: 1 }}
           className="col-span-2 text-right flex items-center justify-end gap-0.5 sm:gap-1 font-display font-black text-[11px] sm:text-xs md:text-sm text-emerald-800 dark:text-emerald-300"
         >
-          <span>{user.points}</span>
+          <span>{user.points?.toLocaleString()}</span>
           <motion.svg 
             animate={{ rotate: [0, 15, -15, 0] }}
             transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
@@ -216,7 +227,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
           <span className="text-xs font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider bg-emerald-50 dark:bg-emerald-950/40 py-1.5 px-4 rounded-full border border-emerald-100 dark:border-emerald-900/40">
             Papan Klasemen Komunitas
           </span>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-stone-800 dark:text-stone-100 mt-4 mb-5">
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-neutral-800 dark:text-neutral-800 mt-4 mb-5">
             Zonasi Eco-Warrior Teraktif <br />
             <span className="text-emerald-500">Kumpulkan Daun & Bersaing!</span>
           </h2>
@@ -268,7 +279,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
               ) : (
                 <div className="flex flex-col gap-4 text-left font-sans">
                   <div className="flex items-center gap-3 bg-white p-3 rounded-xl border border-emerald-100">
-                    <span className="text-3xl">🦖</span>
+                    <UserAvatar avatar={currentUserFromStandings?.avatar || '🦖'} size="lg" />
                     <div>
                       <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest block leading-none">Registered Nickname</span>
                       <strong className="text-sm text-stone-800 leading-none">{username}</strong>
@@ -377,7 +388,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
               
               {/* Sticky bottom highlight panel when current user is not in the filtered search outcomes */}
               {currentUserFromStandings && !isCurrentUserVisible && (
-                <div className="mt-4 pt-4 border-t-2 border-dashed border-stone-200 dark:border-stone-800">
+                <div className="mt-4 pt-4 border-t-2 border-dashed border-stone-200 dark:border-stone-800 pointer-events-none">
                   <div className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-widest mb-2.5 px-2 select-none flex items-center gap-1.5 animate-pulse">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Peringkat Anda saat ini (Di luar hasil pencarian)</span>

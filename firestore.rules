@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ---------------------------------------------------------
+    // Phase 0: Catch-All Deny
+    // ---------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Primitives
+    // ---------------------------------------------------------
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // ---------------------------------------------------------
+    // Entity Validations
+    // ---------------------------------------------------------
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['username', 'email', 'xp', 'level', 'streak', 'createdAt'])
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
+        && data.email is string && data.email.size() <= 100
+        && data.xp is int && data.xp >= 0
+        && data.level is int && data.level >= 1
+        && data.streak is int && data.streak >= 0;
+    }
+
+    function isValidScan(data) {
+      return data.keys().hasAll(['userId', 'image', 'result', 'confidence', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.confidence is number && data.confidence >= 0 && data.confidence <= 1;
+    }
+
+    // ---------------------------------------------------------
+    // Match Blocks
+    // ---------------------------------------------------------
+
+    // User Profiles
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && (
+        incoming().diff(existing()).affectedKeys().hasAny(['xp', 'level', 'streak', 'avatar', 'username', 'savedArticles'])
+      );
+
+      match /friends/{friendId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && (userId == request.auth.uid || friendId == request.auth.uid);
+      }
+    }
+
+    // Library Content (Read Only)
+    match /articles/{articleId} {
+      allow read: if true;
+      allow write: if false; 
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Personal Scan History
+    match /scans/{scanId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidScan(incoming());
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Social Interactions
+    match /friendRequests/{requestId} {
+      allow read: if isSignedIn() && (resource.data.senderId == request.auth.uid || resource.data.receiverId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().senderId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.receiverId == request.auth.uid) && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isSignedIn() && (resource.data.senderId == request.auth.uid || resource.data.receiverId == request.auth.uid);
+    }
+
+    match /challenges/{challengeId} {
+      allow read: if isSignedIn() && (resource.data.challengerId == request.auth.uid || resource.data.inviteeId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().challengerId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        (resource.data.inviteeId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'inviteeProgress'])) ||
+        (resource.data.challengerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['challengerProgress'])) ||
+        (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'winnerId', 'expiresAt']))
+      );
+    }
+
+    match /activities/{activityId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+    }
+
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

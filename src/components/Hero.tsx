@@ -57,7 +57,7 @@ export default function Hero({ onStartAction }: HeroProps) {
   return (
     <section 
       id="hero" 
-      className="relative min-h-[85vh] lg:min-h-screen flex items-center justify-center pt-20 pb-8 sm:pt-28 sm:pb-16 overflow-hidden bg-gradient-to-b from-emerald-50/50 via-white to-green-50/20 dark:from-stone-950 dark:via-stone-950 dark:to-stone-900 transition-colors duration-300"
+      className="relative min-h-[85vh] lg:min-h-screen flex items-center justify-center pt-24 pb-8 sm:pt-32 sm:pb-16 overflow-hidden bg-transparent"
     >
       {/* Parallax background blobs that pulse and float fluidly - Reduced on Mobile */}
       <motion.div 

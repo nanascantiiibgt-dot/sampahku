@@ -6,7 +6,7 @@
 export interface Article {
   id: string;
   title: string;
-  category: "Dasar" | "Plastik" | "Kompos" | "Kreasi";
+  category: string;
   difficulty: "Pemula" | "Menengah" | "Ahli";
   readTime: string;
   points: number;
@@ -14,6 +14,8 @@ export interface Article {
   summary: string;
   content: string[];
   isCompleted?: boolean;
+  publishDate?: string;
+  author?: string;
 }
 
 export interface QuizQuestion {

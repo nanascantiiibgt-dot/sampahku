@@ -9,8 +9,62 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { GoogleGenAI, Type } from "@google/genai";
 import { OAuth2Client } from "google-auth-library";
+import { ALL_SEED_ARTICLES } from "./src/data/articles";
 
-let prisma = new PrismaClient();
+import { initializeApp, getApps } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore, Firestore, FieldValue } from "firebase-admin/firestore";
+
+// Initialize Firebase Admin
+let firestore: Firestore | null = null;
+
+try {
+  let projectId = process.env.FIREBASE_PROJECT_ID;
+  let databaseId = process.env.FIRESTORE_DATABASE_ID;
+
+  const configPath = path.join(process.cwd(), "firebase-applet-config.json");
+  if (fs.existsSync(configPath)) {
+    try {
+      const firebaseConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+      if (!projectId) {
+        projectId = firebaseConfig.projectId;
+      }
+      if (!databaseId) {
+        databaseId = firebaseConfig.firestoreDatabaseId;
+      }
+    } catch (parseConfigErr) {
+      console.warn("[Firebase Admin] ⚠️ Parsing firebase-applet-config.json failed:", parseConfigErr);
+    }
+  }
+
+  if (!getApps().length) {
+    if (projectId) {
+      initializeApp({
+        projectId: projectId
+      });
+    }
+  }
+
+  if (getApps().length) {
+    if (databaseId) {
+      console.log(`[Firebase Admin] 🗄️ Initializing Firestore with custom databaseId: "${databaseId}"`);
+      firestore = getFirestore(databaseId);
+    } else {
+      console.log(`[Firebase Admin] 🗄️ Initializing Firestore with default databaseId`);
+      firestore = getFirestore();
+    }
+  }
+} catch (e) {
+  console.warn("[Firebase Admin] ⚠️ Initialization warning (non-fatal):", e);
+}
+
+let prisma: PrismaClient;
+try {
+  prisma = new PrismaClient();
+} catch (e) {
+  console.error("[Prisma] ❌ Fatal: Failed to initialize Prisma Client:", e);
+}
+
 const app = express();
 const PORT = 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "sampahku-super-secret-key-xyz-123";
@@ -111,34 +165,68 @@ async function seedBuddyUsers() {
           },
         });
 
+        // Seed to Firestore as well if available
+        if (firestore) {
+          try {
+            await firestore.collection("users").doc(createdUser.id).set({
+              id: createdUser.id,
+              username: b.username,
+              email: b.email,
+              avatar: b.avatar,
+              xp: b.xp,
+              level: b.level,
+              streak: b.streak,
+              createdAt: FieldValue.serverTimestamp(),
+              savedArticles: "[]"
+            });
+          } catch (fsErr) {
+            console.error(`[Firestore Seed] Failed for ${b.username}:`, fsErr);
+          }
+        }
+
         // Seed details specifically requested by the user
         if (b.username === "rizky") {
-          await prisma.socialActivity.create({
-            data: {
-              userId: createdUser.id,
-              activityType: "COMPLETED_QUIZ",
-              details: "menyelesaikan 3 kuis eco 🌱",
-              points: 45,
-            },
-          });
+          const act = {
+            userId: createdUser.id,
+            activityType: "COMPLETED_QUIZ",
+            details: "menyelesaikan 3 kuis eco 🌱",
+            points: 45,
+          };
+          await prisma.socialActivity.create({ data: act });
+          if (firestore) {
+            await firestore.collection("activities").add({
+              ...act,
+              createdAt: FieldValue.serverTimestamp()
+            });
+          }
         } else if (b.username === "nadia") {
-          await prisma.socialActivity.create({
-            data: {
-              userId: createdUser.id,
-              activityType: "LEVELUP",
-              details: "mencapai level 10 🔥",
-              points: 0,
-            },
-          });
+          const act = {
+            userId: createdUser.id,
+            activityType: "LEVELUP",
+            details: "mencapai level 10 🔥",
+            points: 0,
+          };
+          await prisma.socialActivity.create({ data: act });
+          if (firestore) {
+            await firestore.collection("activities").add({
+              ...act,
+              createdAt: FieldValue.serverTimestamp()
+            });
+          }
         } else if (b.username === "aldi") {
-          await prisma.socialActivity.create({
-            data: {
-              userId: createdUser.id,
-              activityType: "BADGE_UNLOCKED",
-              details: "membuka lencana Recycling Hero ♻️",
-              points: 100,
-            },
-          });
+          const act = {
+            userId: createdUser.id,
+            activityType: "BADGE_UNLOCKED",
+            details: "membuka lencana Recycling Hero ♻️",
+            points: 100,
+          };
+          await prisma.socialActivity.create({ data: act });
+          if (firestore) {
+            await firestore.collection("activities").add({
+              ...act,
+              createdAt: FieldValue.serverTimestamp()
+            });
+          }
         }
       }
     }
@@ -243,8 +331,13 @@ app.use((req, res, next) => {
   next();
 });
 
-// Authentication Middleware
-const authenticateToken = (req: any, res: any, next: any) => {
+// Authentication Middleware using Firebase
+// API routes go here FIRST
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+const authenticateToken = async (req: any, res: any, next: any) => {
   const authHeader = req.headers["authorization"];
   const token = authHeader && authHeader.split(" ")[1];
 
@@ -252,37 +345,121 @@ const authenticateToken = (req: any, res: any, next: any) => {
     return res.status(401).json({ message: "Token otentikasi tidak ditemukan" });
   }
 
-  jwt.verify(token, JWT_SECRET, async (err: any, decoded: any) => {
-    if (err) {
-      return res.status(403).json({ message: "Sesi kedaluwarsa atau token tidak valid" });
+  try {
+    // Verify Firebase ID Token
+    const decodedToken = await getAuth().verifyIdToken(token);
+    const uid = decodedToken.uid;
+
+    if (!firestore) {
+      req.user = { id: uid, uid, email: decodedToken.email, xp: 0, level: 1 };
+      return next();
+    }
+
+    // Fetch full profile from Firestore to keep backend routes happy
+    let userDoc;
+    try {
+      userDoc = await firestore.collection("users").doc(uid).get();
+    } catch (fsErr) {
+      console.warn("[Auth Middleware] ⚠️ Firestore user collection doc lookup failed: ", fsErr);
+      // Fallback: minimal user object to prevent system crash
+      req.user = { id: uid, uid, email: decodedToken.email, xp: 0, level: 1 };
+      return next();
     }
     
+    if (!userDoc || !userDoc.exists) {
+       // Minimal user object if doc missing to prevent blocking requests
+       req.user = { id: uid, uid, email: decodedToken.email, xp: 0, level: 1 };
+       return next();
+    }
+
+    const userData = userDoc.data();
+    const userProfile = {
+      ...userData,
+      id: uid, 
+      uid: uid,
+      username: userData?.username || decodedToken.name || "Eco Hero",
+      email: decodedToken.email || userData?.email || ""
+    };
+
+    // Sync with Prisma (SQLite) to ensure local DB operations work
     try {
-      const user = await prisma.user.findUnique({
-        where: { id: decoded.userId },
-        select: {
-          id: true,
-          username: true,
-          email: true,
-          avatar: true,
-          xp: true,
-          level: true,
-          streak: true,
-          savedArticles: true,
-          createdAt: true,
+      await prisma.user.upsert({
+        where: { id: uid },
+        update: {
+          username: userProfile.username,
+          avatar: userData?.avatar || "🦊",
+          xp: userData?.xp || 0,
+          level: userData?.level || 1,
+        },
+        create: {
+          id: uid,
+          username: userProfile.username,
+          email: userProfile.email,
+          password: "firebase-managed",
+          avatar: userData?.avatar || "🦊",
+          xp: userData?.xp || 0,
+          level: userData?.level || 1,
         }
       });
-
-      if (!user) {
-        return res.status(404).json({ message: "User tidak ditemukan" });
-      }
-
-      req.user = user;
-      next();
-    } catch (e) {
-      return res.status(500).json({ message: "Internal server error" });
+    } catch (upsertErr) {
+      console.warn("[Auth Middleware] Prisma sync failed:", upsertErr);
     }
-  });
+
+    req.user = userProfile;
+    next();
+  } catch (error: any) {
+    console.error("[Auth Middleware] ❌ Token verify error:", error);
+    return res.status(403).json({ message: "Sesi tidak valid atau kadaluarsa." });
+  }
+};
+
+const authenticateTokenOptional = async (req: any, res: any, next: any) => {
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.split(" ")[1];
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decodedToken = await getAuth().verifyIdToken(token);
+    const uid = decodedToken.uid;
+
+    if (!firestore) {
+      req.user = { id: uid, uid, email: decodedToken.email, xp: 0, level: 1 };
+      return next();
+    }
+
+    let userDoc;
+    try {
+      userDoc = await firestore.collection("users").doc(uid).get();
+    } catch (fsErr) {
+      console.warn("[Auth Middleware Optional] ⚠️ Firestore user collection doc lookup failed: ", fsErr);
+      req.user = { id: uid, uid, email: decodedToken.email, xp: 0, level: 1 };
+      return next();
+    }
+    
+    if (!userDoc || !userDoc.exists) {
+       req.user = { id: uid, uid, email: decodedToken.email, xp: 0, level: 1 };
+       return next();
+    }
+
+    const userData = userDoc.data();
+    const userProfile = {
+      ...userData,
+      id: uid, 
+      uid: uid,
+      username: userData?.username || decodedToken.name || "Eco Hero",
+      email: decodedToken.email || userData?.email || ""
+    };
+
+    req.user = userProfile;
+    next();
+  } catch (error: any) {
+    req.user = null;
+    next();
+  }
 };
 
 // Check and maintain user daily streak on login
@@ -397,62 +574,39 @@ const authenticateAdmin = (req: any, res: any, next: any) => {
 async function seedDatabase() {
   try {
     const articleCount = await prisma.article.count();
-    if (articleCount === 0) {
-      const initialArticles = [
-        {
-          id: 'art_1',
-          title: 'Mengenal Prinsip Modern 3R (Reduce, Reuse, Recycle)',
-          category: 'Dasar',
-          thumbnail: '♻️',
-          content: JSON.stringify([
-            'Konsep 3R adalah pilar nomor satu pelestarian bumi. Reduce bermakna meminimalkan potensi tumpukan sampah sejak awal—seperti membeli sabun curah, mengabaikan plastik pembungkus belanjaan ganda, atau menolak amplop fisik jika tersedia versi e-mail.',
-            'Reuse bermakna memperpanjang siklus hidup sebuah benda sebelum dilabeli sampah. Botol bekas selai kaca dikeruk bersih untuk stoples bumbu dapur, atau pakaian kaos katun robek diubah fungsional menjadi lap dapur serat penyerap air.',
-            'Recycle berada di urutan terendah dari ketiganya—ini adalah peremasan atau pelelehan material sintetis menjadi produk sekunder di pabrik. Kertas bekas dilumatkan menjadi bubur karton abu-abu baru, atau botol plastik jernih disulap menjadi benang polyester tekstil baju olahraga.',
-            'Dengan mengikuti rantai tindakan ini dengan disiplin, kita mengompres pembuangan gas metana harian di TPA hingga 60% dan melestarikan cadangan minyak bumi mentah!'
-          ])
-        },
-        {
-          id: 'art_2',
-          title: 'Bahaya Laten Mikroplastik di Laut dan Tubuh Kita',
-          category: 'Plastik',
-          thumbnail: '🥤',
-          content: JSON.stringify([
-            'Plastik sintetis tidak pernah benar-benar hancur menyuburkan tanah rimbun. Mereka mengalami fotodegradasi oleh panas terik matahari dan empasan arus ombak laut masif, mencerai-beraikan strukturnya menjadi partikel mungil di bawah 5 milimeter yang dinamai Mikroplastik.',
-            'Biota laut kerdil seperti udang krill, ikan tongkol, hingga mamalia paus besar kerap salah mengira mikroplastik berkilau ini sebagai makanan plankton alami. Akibatnya, racun plastik bersirkulasi di sepanjang piramida rantai makanan lokal.',
-            'Studi terbaru mengonfirmasi mikroplastik kini ikut ditemukan di dalam pembuluh darah, paru-paru, hingga ari-ari plasenta manusia akibat kita memakan garam meja kotor, seafood terkontaminasi, atau menghirup debu mikro sintetik.',
-            'Langkah taktis kita: kurangi pemakaian plastik sekali pakai (kresek, sedotan, styrofoam), serahkan botol PET jernih ke mesin pengumpul digital (vending sampah), dan dukung kebijakan regulasi bebas plastik di kotamu!'
-          ])
-        },
-        {
-          id: 'art_3',
-          title: 'Mengompos Sampah Organik Dapur Tanpa Bau & Ribet',
-          category: 'Kompos',
-          thumbnail: '🍃',
-          content: JSON.stringify([
-            'Hampir 50% limbah rumah tangga adalah sampah organik sisa makanan. Membiarkannya membusuk begitu saja dalam kantong plastik tertutup di TPA memicu pelepasan gas metana penyebab efek rumah kaca.',
-            'Mengompos sebenarnya sangat mudah dan tidak berbau jika Anda memahami Formula Keseimbangan Unsur Hara Hijau dan Cokelat. Unsur Hijau (nitrogen tinggi) berupa potongan sisa sayur, daun hijau segar, ampas kopi pagi.',
-            'Unsur Cokelat (karbon tinggi) berupa robekan kardus cokelat polos kering, serbuk gergaji kayu, sekam padi, atau dedaunan kering yang berguguran di halaman.',
-            'Campur kedua komponen dengan rasio 1 bagian Unsur Hijau banding 2 bagian Unsur Cokelat ke dalam wadah komposter berpori udara. Berikan sedikit air agar lembap seperti spons peras, lalu aduk teratur seminggu sekali. Dalam 4-6 minggu, jadilah humus subur berbau tanah natural hutan hujan!'
-          ])
-        },
-        {
-          id: 'art_4',
-          title: 'Upcycling: Kreasi Kerajinan Daur Ulang Estetik',
-          category: 'Kreasi',
-          thumbnail: '🎨',
-          content: JSON.stringify([
-            'Berbeda dari daur ulang biasa (recycling) yang umumnya menurunkan nilai material, Upcycling bertujuan meningkatkan nilai estetika hiasan dan fungsional benda limbah tersebut.',
-            'Contohnya, sisa potongan kain perca kain perca katun dari penjahit baju dapat ditenun rapi menjadi kesed kaki dekoratif bergradasi warna bohemian-chic yang sangat digemari pasar dekor ruang.',
-            'Palet kayu palet bekas gudang semen bisa diampelas mulus, dipernis mengilap, lalu dirakit kokoh menjadi rak gantung buku dinding berpola serat kayu rustik estetis.',
-            'Mari latih kreativitasmu! Sebelum melempar kaleng makanan aluminium atau karton susu tebal ke tempat sampah, pikirkan peluang kreasi kerajinan estetik apa yang bisa kamu wujudkan bersama adik atau sahabat di akhir pekan.'
-          ])
-        }
-      ];
+    if (articleCount < 50) {
+      console.log(`Database has only ${articleCount} articles. Clearing and seeding all 50 rich articles...`);
+      await prisma.article.deleteMany();
+
+      const initialArticles = ALL_SEED_ARTICLES.map(art => ({
+        id: art.id,
+        title: art.title,
+        category: art.category,
+        thumbnail: art.iconName,
+        content: JSON.stringify({
+          paragraphs: art.content,
+          difficulty: art.difficulty,
+          readTime: art.readTime,
+          points: art.points,
+          summary: art.summary,
+          publishDate: art.publishDate,
+          author: art.author
+        })
+      }));
 
       for (const art of initialArticles) {
         await prisma.article.create({ data: art });
+        if (firestore) {
+          try {
+            await firestore.collection("articles").add({
+              ...art,
+              content: JSON.parse(art.content),
+              createdAt: FieldValue.serverTimestamp()
+            });
+          } catch (e) { console.error("Firestore article seed error:", e); }
+        }
       }
-      console.log("Database seeded with default articles.");
+      console.log("Database seeded with all 50 premium articles.");
     }
 
     const quizCount = await prisma.quiz.count();
@@ -522,6 +676,14 @@ async function seedDatabase() {
 
       for (const qz of initialQuizzes) {
         await prisma.quiz.create({ data: qz });
+        if (firestore) {
+          try {
+            await firestore.collection("quizzes").add({
+              ...qz,
+              options: JSON.parse(qz.options)
+            });
+          } catch (e) { console.error("Firestore quiz seed error:", e); }
+        }
       }
       console.log("Database seeded with default quizzes.");
     }
@@ -556,6 +718,13 @@ async function seedDatabase() {
       ];
       for (const badge of initialBadges) {
         await prisma.badge.create({ data: badge });
+        if (firestore) {
+          try {
+            await firestore.collection("badges").doc(badge.id).set(badge);
+          } catch (fsErr) {
+            console.error(`[Firestore Seed] Badge ${badge.id} failed:`, fsErr);
+          }
+        }
       }
       console.log("Database seeded with badges.");
     }
@@ -830,6 +999,19 @@ app.post("/api/user/add-points", authenticateToken, async (req: any, res) => {
     const newXP = req.user.xp + points;
     const newLevel = Math.max(1, Math.floor(newXP / 100) + 1);
 
+    // Update Firestore (Source of Truth)
+    if (firestore) {
+      try {
+        await firestore.collection("users").doc(req.user.id).set({
+          xp: newXP,
+          level: newLevel
+        }, { merge: true });
+      } catch (fsErr) {
+        console.warn("[Points API] ⚠️ Firestore user points sync failed (non-blocking): ", fsErr);
+      }
+    }
+
+    // Update Prisma for backward compatibility with existing routes
     const updatedUser = await prisma.user.update({
       where: { id: req.user.id },
       data: {
@@ -980,9 +1162,22 @@ app.post("/api/user/scan-history", authenticateToken, async (req: any, res) => {
     });
 
     // Provide default XP reward for Scanning (e.g. +30 pts)
-    const newXP = req.user.xp + 30;
+    const newXP = (req.user.xp || 0) + 30;
     const newLevel = Math.max(1, Math.floor(newXP / 100) + 1);
 
+    // Update Firestore (Source of Truth)
+    if (firestore) {
+      try {
+        await firestore.collection("users").doc(req.user.id).set({
+          xp: newXP,
+          level: newLevel
+        }, { merge: true });
+      } catch (fsErr) {
+        console.warn("[Scan History API] ⚠️ Firestore user points sync failed (non-blocking): ", fsErr);
+      }
+    }
+
+    // Update Prisma
     const updatedUser = await prisma.user.update({
       where: { id: req.user.id },
       data: {
@@ -1066,18 +1261,19 @@ app.post("/api/user/scan-history", authenticateToken, async (req: any, res) => {
 });
 
 // New Endpoint: AI Image Analysis using Server-side Gemini
-app.post("/api/ai/scan", authenticateToken, async (req: any, res) => {
+app.post("/api/ai/scan", authenticateTokenOptional, async (req: any, res) => {
   const { image } = req.body; // Base64 image
   
   if (!image) {
     console.error("[AI Scan] Error: No image provided in request body");
-    return res.status(400).json({ message: "Gambar harus disertakan untuk analisis AI." });
+    return res.status(400).json({ success: false, message: "Gambar harus disertakan untuk analisis AI." });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY" || apiKey.trim() === "") {
     console.error("[AI Scan] Error: GEMINI_API_KEY is missing or invalid");
-    return res.status(503).json({ 
+    return res.status(200).json({ 
+      success: false,
       message: "Layanan AI belum siap. Silakan lengkapi Gemini API Key di panel Secrets.",
       code: "MISSING_API_KEY"
     });
@@ -1107,28 +1303,24 @@ app.post("/api/ai/scan", authenticateToken, async (req: any, res) => {
 
     const textPart = {
       text: `Analisis gambar ini dengan sangat teliti sebagai detektor sampah profesional.
+      
+### TUGAS UTAMA:
+Identifikasi apakah gambar mengandung objek sampah yang dapat didaur ulang atau dikomposkan.
 
-KRITERIA DETEKSI KETAT:
-1. HANYA deteksi objek yang merupakan sampah, limbah, atau barang bekas yang perlu dibuang/didaur ulang.
-2. JIKA gambar mengandung manusia, wajah manusia, bagian tubuh, hewan peliharaan, furnitur rumah tangga yang masih utuh, atau pemandangan umum tanpa sampah yang jelas, Anda WAJIB menandai 'isWaste' sebagai false.
-3. JIKA gambar terlalu gelap, buram, atau tidak jelas objeknya, berikan nilai confidence yang rendah.
+### PERATURAN DETEKSI KETAT (CRITICAL):
+1. **DILARANG KERAS** mendeteksi Manusia, bagian tubuh (tangan, wajah, jari), Hewan, atau Furnitur utuh sebagai sampah.
+2. Jika ada orang di dalam foto, tetapi orang tersebut MEMEGANG sampah, fokuslah HANYA pada sampah tersebut (isWaste: true).
+3. Jika subjek UTAMA adalah manusia (selfie, potret) tanpa sampah yang jelas, Anda WAJIB menandai 'isWaste' sebagai false.
+4. Barang yang masih layak pakai (baju bersih, sepatu baru, elektronik berfungsi) BUKAN sampah kecuali terlihat rusak/dibuang.
 
-KLASIFIKASI KATEGORI (Hanya pilih salah satu):
-- Plastik
-- Organik
-- Kertas
-- Logam
-- Kaca
-- Elektronik
-- B3 (Bahan Berbahaya)
-- Residu (Jika tidak masuk kategori di atas tapi tetap sampah)
-
-STRUKTUR RESPON:
-- isWaste: boolean (true jika objek adalah sampah)
-- itemName: Nama spesifik benda (contoh: "Botol Plastik Bekas", "Kulit Pisang")
-- confidence: Nilai kepastian 0.0 sampai 1.0
-- rejectionReason: Alasan jika isWaste=false (contoh: "Ini adalah manusia, bukan sampah")
-`
+### STRUKTUR RESPON JSON:
+- isWaste: boolean (true jika objek adalah sampah/limbah)
+- itemName: Nama spesifik benda (contoh: "Gelas Plastik", "Sisa Apel")
+- confidence: Nilai kepastian 0.0 sampai 1.0 (Berikan nilai rendah jika gambar buram/gelap)
+- rejectionReason: Alasan deskriptif jika isWaste=false (contoh: "Ini adalah objek manusia, bukan sampah")
+- category: Pilih salah satu: Plastik, Organik, Kertas, Logam, Kaca, Elektronik, B3 (Bahan Berbahaya), atau Residu.
+- trivia: 1 fakta unik singkat tentang sampah jenis ini (maks 15 kata).
+- howToDispose: Langkah singkat membuang/mengolahnya (maks 15 kata).`
     };
 
     console.log(`[AI Scan] 🤖 Calling Gemini model: gemini-1.5-flash...`);
@@ -1190,17 +1382,14 @@ STRUKTUR RESPON:
     try {
       const result = JSON.parse(cleanedResponse);
       console.log(`[AI Scan] 📦 Result parsed: ${result.itemName}`);
-      res.json(result);
+      res.json({ success: true, result });
     } catch (parseError) {
       console.error("[AI Scan] ❌ JSON Parsing Error. Raw response was:", response.text);
       throw new Error("Gagal membaca format data dari AI.");
     }
   } catch (error: any) {
     console.error("[AI Scan] ❌ EXCEPTION:", error);
-    if (error?.status === 429) {
-      return res.status(429).json({ message: "Kuota AI harian tercapai. Silakan coba lagi besok atau gunakan mode simulasi." });
-    }
-    res.status(500).json({ message: `Gagal menganalisis gambar dengan AI: ${error.message || "Mohon cek gambar atau coba kembali."}` });
+    res.json({ success: false, message: `Gagal menganalisis gambar dengan AI: ${error.message || "Mohon cek gambar atau coba kembali."}` });
   }
 });
 
@@ -2077,10 +2266,11 @@ app.get("/api/leaderboard", async (req, res) => {
       return {
         rank: idx + 1,
         id: u.id,
-        name: u.username,
-        points: u.xp,
+        username: u.username,
+        xp: u.xp,
         avatar: u.avatar,
         level: u.level,
+        streak: u.streak,
         badge,
         email: u.email
       };
@@ -2342,29 +2532,35 @@ app.delete("/api/admin/users/:id", authenticateAdmin, async (req, res) => {
 // VITE AND ASSETS STATIC HANDLER
 // ==========================================
 async function startServer() {
-  // Check database integrity, enforce journal_mode=WAL, and auto-heal if corruption is found
-  try {
-    await checkAndOptimizeDb();
-  } catch (error) {
-    console.error("Warning: DB optimization check failed:", error);
-  }
+  console.log("[Server] 🚀 Starting Sampahku Backend...");
 
-  // Ensure database is seeded BEFORE starting to listen to requests!
-  try {
-    await seedDatabase();
-  } catch (error) {
-    console.error("Critical error during startup database seed:", error);
-  }
+  // 1. Start listening immediately to satisfy platform health checks
+  console.log("[Server] 🔍 Attempting to bind port 3000...");
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`[Server] 🚀 Express server listening on http://0.0.0.0:${PORT}`);
+    console.log(`[Health] Endpoint ready at /api/health`);
+  });
 
+  server.on('error', (err: any) => {
+    console.error("[Server] ❌ Server socket error:", err);
+  });
+
+  // 2. Mount Vite or static files
   if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { 
-        middlewareMode: true,
-        hmr: false
-      },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
+    try {
+      console.log("[Server] 📦 Initializing Vite Middleware...");
+      const vite = await createViteServer({
+        server: { 
+          middlewareMode: true,
+          hmr: false
+        },
+        appType: "spa",
+      });
+      app.use(vite.middlewares);
+      console.log("[Server] ✅ Vite Middleware attached.");
+    } catch (err) {
+      console.error("[Server] ❌ Vite initialization failed:", err);
+    }
   } else {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
@@ -2373,9 +2569,24 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Express server listening on http://localhost:${PORT}`);
-  });
+  // 3. Perform background initialization tasks
+  // Use IIFE or just don't await them if they aren't strictly required for the server to start
+  (async () => {
+    try {
+      console.log("[Server] 🛠️ Verifying database integrity...");
+      await checkAndOptimizeDb();
+    } catch (error) {
+      console.error("[Server] ⚠️ DB optimization failed:", error);
+    }
+
+    try {
+      console.log("[Server] 🌱 Seeding database default content...");
+      await seedDatabase();
+    } catch (error) {
+      console.error("[Server] ❌ Seeding failed:", error);
+    }
+    console.log("[Server] ✅ Background initialization complete.");
+  })();
 }
 
 startServer();

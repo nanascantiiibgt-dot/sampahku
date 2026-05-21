@@ -6,8 +6,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Lock, User, Sparkles, X, ChevronRight, CheckCircle, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { registerUser, loginUser, getGoogleAuthUrl, forgotPasswordUser, UserSession } from '../services/apiService';
+import { registerUser, loginUser, forgotPasswordUser, UserSession } from '../services/apiService';
 import { playCutePop, playSuccessChirp, playFailureBuzzer } from '../lib/audioService';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth, db } from '../lib/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -175,23 +178,43 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
     setLoading(true);
     setAlertMsg(null);
     try {
-      const { url } = await getGoogleAuthUrl();
-      const width = 580;
-      const height = 680;
-      const left = window.innerWidth / 2 - width / 2;
-      const top = window.innerHeight / 2 - height / 2;
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const firebaseUser = result.user;
       
-      const popup = window.open(
-        url, 
-        'sampahku_google_auth_modal', 
-        `width=${width},height=${height},top=${top},left=${left}`
-      );
-
-      if (!popup) {
-        showAlert('error', "Popup terblokir! Silakan izinkan popup untuk lanjut login via Google.");
+      // Check if user already has a doc in Firestore
+      const userDoc = await getDoc(doc(db, "users", firebaseUser.uid));
+      let userData: UserSession;
+      
+      if (!userDoc.exists()) {
+        // Create new user profile if first time
+        userData = {
+          id: firebaseUser.uid,
+          username: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || "Sobat Hijau",
+          email: firebaseUser.email || "",
+          avatar: firebaseUser.photoURL || "🦊",
+          xp: 0,
+          level: 1,
+          streak: 0,
+          createdAt: new Date().toISOString(),
+          savedArticles: "[]"
+        };
+        await setDoc(doc(db, "users", firebaseUser.uid), userData);
+      } else {
+        userData = userDoc.data() as UserSession;
       }
+      
+      const token = await firebaseUser.getIdToken();
+      playSuccessChirp();
+      showAlert('success', "Masuk via Google sukses!");
+      
+      setTimeout(() => {
+        onAuthSuccess(token, userData);
+        onClose();
+      }, 1000);
     } catch (err: any) {
-      showAlert('error', err.message || "Gagal memulai login Google");
+      console.error("Google Login Error:", err);
+      showAlert('error', err.message || "Gagal login via Google");
     } finally {
       setLoading(false);
     }
@@ -410,25 +433,30 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
             </button>
           </form>
 
-          {/* Social Google Login Button - Temporarily Disabled for Maintenance */}
-          <div className="my-5 flex flex-col items-center gap-4 select-none opacity-80">
+          {/* Social Google Login Button */}
+          <div className="my-5 flex flex-col items-center gap-4 select-none">
             <div className="flex items-center gap-2 w-full">
               <div className="flex-1 h-px bg-stone-200 dark:bg-stone-800" />
-              <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-2 italic">Maintenance</span>
+              <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-2">ATAU LOGIN VIA</span>
               <div className="flex-1 h-px bg-stone-200 dark:bg-stone-800" />
             </div>
             
-            <div className="w-full p-4 bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-700 rounded-2xl flex flex-col items-center gap-2 text-center group">
-               <div className="size-10 bg-white dark:bg-stone-800 rounded-xl flex items-center justify-center shadow-xs border border-stone-100 dark:border-stone-700">
-                  <svg className="size-5 grayscale opacity-40 group-hover:opacity-60 transition-opacity" viewBox="0 0 24 24">
+            <button 
+              onClick={handleGoogleLogin}
+              disabled={loading}
+              type="button"
+              className="w-full p-3 bg-white dark:bg-stone-800 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-500 rounded-2xl flex items-center justify-center gap-3 transition-all group active:scale-95 disabled:opacity-50"
+            >
+               <div className="size-6 flex items-center justify-center">
+                  <svg className="size-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.92h6.58a5.63 5.63 0 0 1-2.44 3.7v3.08h3.94c2.31-2.13 3.66-5.27 3.66-8.63z" />
                     <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.93-3.08c-1.12.75-2.54 1.19-4 1.19-3.08 0-5.69-2.08-6.62-4.88H1.36v3.18A12 12 0 0 0 12 24z" />
                     <path fill="#FBBC05" d="M5.38 14.32a7.16 7.16 0 0 1 0-2.64V8.5H1.36a12 12 0 0 0 0 7l4.02-3.18z" />
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.36 8.5l4.02 3.18c.93-2.8 3.54-4.93 6.62-4.93z" />
                   </svg>
                </div>
-               <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400">Login Google sedang maintenance</span>
-            </div>
+               <span className="text-[11px] font-black uppercase text-stone-700 dark:text-stone-300">Masuk dengan Google</span>
+            </button>
           </div>
 
           {/* Alternate switch links */}

@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile data including gamification progress",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "avatar": { "type": "string" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "savedArticles": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["username", "email", "xp", "level", "streak", "createdAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Educational content about waste management",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "array", "items": { "type": "string" } },
+        "thumbnail": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "thumbnail", "category", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Gamified environment quiz",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "integer" },
+        "xpReward": { "type": "integer" }
+      },
+      "required": ["question", "options", "correctAnswer", "xpReward"]
+    },
+    "ScanHistory": {
+      "title": "ScanHistory",
+      "description": "History of AI waste scans per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "image": { "type": "string" },
+        "result": { "type": "object" },
+        "confidence": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "image", "result", "confidence", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between users",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "receiverId", "status", "createdAt"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Competitive challenge between friends",
+      "type": "object",
+      "properties": {
+        "challengerId": { "type": "string" },
+        "inviteeId": { "type": "string" },
+        "challengeType": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED", "COMPLETED"] },
+        "winnerId": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "targetValue": { "type": "integer" },
+        "challengerProgress": { "type": "integer" },
+        "inviteeProgress": { "type": "integer" },
+        "rewardXp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengerId", "inviteeId", "challengeType", "status", "createdAt", "expiresAt"]
+    },
+    "SocialActivity": {
+      "title": "SocialActivity",
+      "description": "Feed of activities from users and friends",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "activityType": { "type": "string" },
+        "details": { "type": "string" },
+        "points": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "activityType", "details", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for the user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "refId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Public and private user profile data"
+    },
+    "/articles/{articleId}": {
+      "schema": "Article",
+      "description": "Library of educational content"
+    },
+    "/quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Available ecosystem quizzes"
+    },
+    "/scans/{scanId}": {
+      "schema": "ScanHistory",
+      "description": "Global scan logs (filtered by userId in rules)"
+    },
+    "/friendRequests/{requestId}": {
+      "schema": "FriendRequest",
+      "description": "Active friend requests"
+    },
+    "/challenges/{challengeId}": {
+      "schema": "Challenge",
+      "description": "Competitive challenges records"
+    },
+    "/activities": {
+      "schema": "SocialActivity",
+      "description": "Public social feed activities"
+    },
+    "/notifications/{notifId}": {
+      "schema": "Notification",
+      "description": "User notifications"
+    }
+  }
+}
