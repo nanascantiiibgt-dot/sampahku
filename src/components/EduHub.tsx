@@ -423,7 +423,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
   return (
     <section 
       id="edukasi" 
-      className="py-12 sm:py-20 lg:py-24 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-850 text-stone-800 dark:text-stone-150 relative overflow-hidden"
+      className="py-12 sm:py-20 lg:py-24 bg-white dark:bg-white border-b border-stone-200 dark:border-stone-200 text-stone-800 dark:text-stone-800 relative overflow-hidden"
     >
       {/* Decorative cybernetic grid styling */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
@@ -447,7 +447,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               transition={{ type: "spring", damping: 28, stiffness: 220 }}
-              className="relative bg-white dark:bg-stone-900 border-2 border-emerald-500/25 dark:border-emerald-500/20 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-[0_0_50px_rgba(16,185,129,0.18)] overflow-hidden z-10 text-stone-850 dark:text-stone-100 flex flex-col"
+              className="relative bg-white dark:bg-white border-2 border-emerald-500/25 dark:border-emerald-500/20 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-[0_0_50px_rgba(16,185,129,0.18)] overflow-hidden z-10 text-stone-850 dark:text-stone-850 flex flex-col"
             >
               {/* Top ambient green light pulse */}
               <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -569,7 +569,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
         {/* Statistics & Highlights Bento Dashboard */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {/* Card 1: PROGRESS TRACKER */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs flex flex-col justify-between">
+          <div className="p-6 rounded-3xl bg-white dark:bg-white border border-stone-200 dark:border-stone-200 shadow-2xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-[10px] font-mono uppercase tracking-wider font-extrabold text-stone-500">Peta Progres Ekologi</span>
@@ -580,7 +580,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                 <span className="text-xs text-stone-500 mb-1 font-mono">{totalArticlesRead} / {totalArticlesInDb} Selesai</span>
               </div>
               {/* Custom micro horizontal progress bar with subtle animation */}
-              <div className="w-full bg-stone-100 dark:bg-stone-850 h-2 rounded-full overflow-hidden mb-2">
+              <div className="w-full bg-stone-100 dark:bg-stone-100 h-2 rounded-full overflow-hidden mb-2">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}
@@ -589,7 +589,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                 />
               </div>
             </div>
-            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-bold flex items-center gap-1 mt-2">
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-650 font-mono font-bold flex items-center gap-1 mt-2">
               <Star size={11} fill="currentColor" /> Total {totalXpEarned} DAUN XP terkumpul
             </div>
           </div>
@@ -597,17 +597,17 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
           {/* Card 2: BOOKMARKS CLOUD LINK */}
           <div 
             onClick={() => { playCutePop(); setActiveFilter('Disimpan'); }}
-            className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs hover:border-rose-300 dark:hover:border-rose-500/40 transition-all cursor-pointer flex flex-col justify-between group"
+            className="p-6 rounded-3xl bg-white dark:bg-white border border-stone-200 dark:border-stone-200 shadow-2xs hover:border-rose-300 dark:hover:border-rose-550 transition-all cursor-pointer flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-[10px] font-mono uppercase tracking-wider font-extrabold text-stone-500">Koleksi Tersimpan</span>
                 <Bookmark size={15} className="text-rose-500" />
               </div>
-              <div className="text-3xl font-black font-display text-stone-850 dark:text-stone-100 group-hover:text-rose-650 dark:group-hover:text-rose-400 transition-colors mb-2">
+              <div className="text-3xl font-black font-display text-stone-850 dark:text-stone-850 group-hover:text-rose-650 dark:group-hover:text-rose-650 transition-colors mb-2">
                 {totalSavedCount} <span className="text-sm font-sans font-normal text-stone-500">Modul</span>
               </div>
-              <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+              <p className="text-xs text-stone-500 dark:text-stone-500 leading-relaxed">
                 Materi sains favorit yang Anda simpan untuk dipelajari ulang secara cepat kapan saja.
               </p>
             </div>
@@ -617,7 +617,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
           </div>
 
           {/* Card 3: LANJUTKAN MEMBACA */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs flex flex-col justify-between">
+          <div className="p-6 rounded-3xl bg-white dark:bg-white border border-stone-200 dark:border-stone-200 shadow-2xs flex flex-col justify-between">
             {continueReadingArticle ? (
               <>
                 <div>
@@ -636,7 +636,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                 </div>
                 <button
                   onClick={() => handleOpenArticle(continueReadingArticle)}
-                  className="w-full text-center py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-stone-700 dark:text-stone-200 hover:text-emerald-750 font-mono font-bold text-[10px] transition duration-200 flex items-center justify-center gap-1 mt-4 cursor-pointer"
+                  className="w-full text-center py-2 rounded-xl bg-stone-50 dark:bg-stone-50 border border-stone-200 dark:border-stone-200 hover:bg-emerald-50 dark:hover:bg-emerald-50 text-stone-700 dark:text-stone-700 hover:text-emerald-750 font-mono font-bold text-[10px] transition duration-200 flex items-center justify-center gap-1 mt-4 cursor-pointer"
                 >
                   <span>Mulai Belajar</span>
                   <ArrowRight size={10} />
@@ -914,8 +914,8 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                   }}
                   className={`group p-6 sm:p-7 rounded-3xl border transition-all duration-200 cursor-pointer flex flex-col justify-between relative overflow-hidden shadow-2xs select-none ${
                     isCompleted
-                      ? 'border-emerald-100 dark:border-emerald-900/50 bg-stone-50 dark:bg-stone-950/[0.45] text-stone-500 dark:text-stone-300'
-                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/60 text-stone-850 dark:text-stone-100 hover:border-emerald-300 dark:hover:border-emerald-500/40'
+                      ? 'border-emerald-100 dark:border-emerald-100 bg-stone-50 dark:bg-stone-50 text-stone-500 dark:text-stone-500'
+                      : 'border-stone-200 dark:border-stone-200 bg-white dark:bg-white text-stone-850 dark:text-stone-850 hover:border-emerald-300 dark:hover:border-emerald-500/40'
                   }`}
                 >
                   {/* Neon active light if unread */}
@@ -1127,7 +1127,7 @@ export default function EduHub({ onAddPoints, completedArticles, onCompleteArtic
                               {rec.readTime}
                             </span>
                           </div>
-                          <h5 className="font-display font-bold text-xs text-stone-800 dark:text-stone-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 line-clamp-2 leading-snug">
+                          <h5 className="font-display font-bold text-xs text-stone-800 dark:text-stone-800 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 line-clamp-2 leading-snug">
                             {rec.title}
                           </h5>
                         </div>

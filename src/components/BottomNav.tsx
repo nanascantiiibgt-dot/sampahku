@@ -73,7 +73,7 @@ export default function BottomNav({
             <button
               key={item.id}
               onClick={() => handleItemClick(item.id)}
-              className="relative w-full flex flex-col items-center justify-center py-0.5 text-stone-500 dark:text-stone-400 focus:outline-hidden cursor-pointer"
+              className="relative w-full flex flex-col items-center justify-center py-0.5 text-stone-500 dark:text-stone-300 focus:outline-hidden cursor-pointer"
             >
               <motion.div
                 animate={{ 
@@ -85,14 +85,14 @@ export default function BottomNav({
                   stiffness: 350, 
                   damping: 15
                 }}
-                className={isSelected ? "text-emerald-500 dark:text-emerald-400" : "text-stone-400 dark:text-stone-500"}
+                className={isSelected ? "text-emerald-500 dark:text-emerald-400" : "text-stone-400 dark:text-stone-300"}
               >
                 <Icon size={14.5} strokeWidth={isSelected ? 3 : 2} />
               </motion.div>
               <span className={`text-[7px] mt-0.5 tracking-tight transition-all duration-300 ${
                 isSelected 
                   ? "text-emerald-600 dark:text-emerald-400 font-extrabold" 
-                  : "text-stone-400 dark:text-stone-500 font-bold"
+                  : "text-stone-400 dark:text-stone-300 font-bold"
               }`}>
                 {item.label}
               </span>
@@ -111,7 +111,7 @@ export default function BottomNav({
         {/* Dynamic Account / Profile element (The 7th Column) */}
         <button
           onClick={handleProfileClick}
-          className="relative w-full flex flex-col items-center justify-center py-0.5 text-stone-500 dark:text-stone-400 focus:outline-hidden cursor-pointer"
+          className="relative w-full flex flex-col items-center justify-center py-0.5 text-stone-500 dark:text-stone-300 focus:outline-hidden cursor-pointer"
         >
           {currentUser ? (
             <motion.div 
@@ -127,7 +127,7 @@ export default function BottomNav({
                 <UserAvatar avatar={currentUser.avatar} size="custom" className="text-[9px] w-full h-full" />
               </div>
               <span className={`text-[7px] mt-0.5 tracking-tight truncate max-w-[42px] font-bold ${
-                isProfileActive ? "text-emerald-600 dark:text-emerald-400 font-extrabold" : "text-stone-400 dark:text-stone-500"
+                isProfileActive ? "text-emerald-600 dark:text-emerald-400 font-extrabold" : "text-stone-400 dark:text-stone-300"
               }`}>
                 Profile
               </span>
@@ -140,11 +140,11 @@ export default function BottomNav({
               }}
               className="flex flex-col items-center justify-center"
             >
-              <svg className={`w-3.5 h-3.5 ${isProfileActive ? "text-emerald-500 dark:text-emerald-400" : "text-stone-450 dark:text-stone-500"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={isProfileActive ? 3 : 2}>
+              <svg className={`w-3.5 h-3.5 ${isProfileActive ? "text-emerald-500 dark:text-emerald-400" : "text-stone-450 dark:text-stone-300"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={isProfileActive ? 3 : 2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               <span className={`text-[7px] mt-0.5 tracking-tight font-bold ${
-                isProfileActive ? "text-emerald-600 dark:text-emerald-400 font-extrabold" : "text-stone-400 dark:text-stone-500"
+                isProfileActive ? "text-emerald-600 dark:text-emerald-400 font-extrabold" : "text-stone-400 dark:text-stone-300"
               }`}>
                 Masuk
               </span>

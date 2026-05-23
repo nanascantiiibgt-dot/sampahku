@@ -173,11 +173,11 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
           <UserAvatar avatar={user.avatar} size="custom" className="text-xl sm:text-2xl w-8 h-8 sm:w-10 sm:h-10" />
           <div className="flex flex-col min-w-0 truncate pr-1">
             <span className={`text-[11px] sm:text-xs md:text-sm font-bold truncate flex items-center gap-1 sm:gap-1.5 ${
-              isUser ? 'text-emerald-800 dark:text-emerald-300 font-extrabold' : 'text-stone-800 dark:text-stone-200'
+              isUser ? 'text-emerald-850 dark:text-emerald-400 font-extrabold' : 'text-stone-850 dark:text-stone-100'
             }`}>
               <span className="truncate">{user.name}</span>
               {isUser && (
-                <span className="text-[8px] sm:text-[9px] font-black tracking-widest text-emerald-600 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-1 py-0.5 rounded-md uppercase shrink-0">
+                <span className="text-[8px] sm:text-[9px] font-black tracking-widest text-emerald-600 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/30 px-1 py-0.5 rounded-md uppercase shrink-0">
                   ANDA
                 </span>
               )}
@@ -227,11 +227,11 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
           <span className="text-xs font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider bg-emerald-50 dark:bg-emerald-950/40 py-1.5 px-4 rounded-full border border-emerald-100 dark:border-emerald-900/40">
             Papan Klasemen Komunitas
           </span>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-neutral-800 dark:text-neutral-800 mt-4 mb-5">
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-black dark:text-black mt-4 mb-5">
             Zonasi Eco-Warrior Teraktif <br />
             <span className="text-emerald-500">Kumpulkan Daun & Bersaing!</span>
           </h2>
-          <p className="text-stone-500 dark:text-stone-400 font-sans text-sm sm:text-base">
+          <p className="text-stone-500 dark:text-stone-200 font-sans text-sm sm:text-base">
             Saksikan peringkat para penunggu bumi dan pecinta kelola alam daerahmu. Kumpulkan poin Daun sebanyak mungkin dan catat namamu di singgasana lima pahlawan teratas!
           </p>
         </div>
@@ -252,7 +252,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
 
               {!registered ? (
                 <form onSubmit={handleRegisterUser} className="flex flex-col gap-4">
-                  <p className="text-xs text-stone-500 dark:text-stone-400 leading-normal">
+                  <p className="text-xs text-stone-500 dark:text-stone-250 leading-normal">
                     Daftarkan nama panggungmu sekarang untuk merekam perolehan poin Daun-mu secara permanen di papan klasemen komunitas kita!
                   </p>
                   <div>
@@ -295,7 +295,7 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
 
                   <div className="h-0.5 bg-stone-200 dark:bg-stone-800 border-b border-white dark:border-stone-900 border" />
 
-                  <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 leading-normal">
+                  <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-300 leading-normal">
                     <UserCheck className="size-4 text-emerald-500 shrink-0" />
                     <span>Akun tersambung! Klik Scan AI Sampah atau Modul Belajar untuk meningkatkan peringkatmu.</span>
                   </div>
@@ -309,13 +309,13 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
                 <Flame size={18} className="animate-pulse" fill="currentColor" />
                 <span>ECO STREAK AKTIF</span>
               </div>
-              <p className="text-xs text-stone-500 dark:text-stone-400 mb-4 leading-relaxed font-sans">
+              <p className="text-xs text-stone-500 dark:text-stone-300 mb-4 leading-relaxed font-sans">
                 Pelajari setidaknya satu modul belajar atau kumpulkan satu scan sampah harian berturut-turut demi melindungi kelestarian streak dan klaim bonus pengkali daun ganda.
               </p>
               <div className="bg-white dark:bg-stone-900 p-4.5 rounded-2xl flex items-center justify-between border dark:border-stone-800">
                 <div>
                   <span className="text-2xl font-black text-stone-800 dark:text-stone-100 leading-none block">2 Hari</span>
-                  <span className="text-[10px] text-stone-500 dark:text-stone-400 mt-1 block uppercase font-bold tracking-wider">Streak Terjaga</span>
+                  <span className="text-[10px] text-stone-500 dark:text-stone-300 mt-1 block uppercase font-bold tracking-wider">Streak Terjaga</span>
                 </div>
                 <div className="bg-orange-50 dark:bg-amber-950/20 text-orange-600 dark:text-amber-400 font-bold p-2 rounded-xl text-xs flex items-center justify-center border border-orange-100 dark:border-amber-900/40">
                   ⚡ 1.2x Boost
@@ -377,9 +377,9 @@ export default function Leaderboard({ userScore }: LeaderboardProps) {
                     animate={{ opacity: 1 }}
                     className="text-center py-12 px-4 bg-stone-50/40 dark:bg-stone-900/10 rounded-2xl border border-dashed border-stone-200 dark:border-stone-800 select-none my-2"
                   >
-                    <Search className="size-8 text-stone-300 dark:text-stone-600 mx-auto mb-3" />
-                    <p className="text-sm font-semibold text-stone-700 dark:text-stone-300">Pejuang Eco-Warrior Tidak Ditemukan</p>
-                    <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
+                    <Search className="size-8 text-stone-300 dark:text-stone-500 mx-auto mb-3" />
+                    <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">Pejuang Eco-Warrior Tidak Ditemukan</p>
+                    <p className="text-xs text-stone-400 dark:text-stone-350 mt-1">
                       Cari dengan nama nickname lain atau lencana pencapaian.
                     </p>
                   </motion.div>

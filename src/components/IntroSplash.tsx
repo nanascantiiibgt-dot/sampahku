@@ -557,7 +557,7 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
                         >
                           {authMode === 'register' && (
                             <div>
-                              <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1 block">Nama Panggung (Username)</label>
+                              <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1 block">Nama Panggung (Username)</label>
                               <div className="relative">
                                 <User className="absolute left-3.5 top-3 text-stone-500 dark:text-stone-400 size-4" />
                                 <input
@@ -567,14 +567,14 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
                                   placeholder="Masukkan nama Anda"
                                   value={username}
                                   onChange={(e) => setUsername(e.target.value)}
-                                  className="w-full bg-stone-100/50 dark:bg-stone-950/40 pl-10 p-3 border-2 border-stone-200/80 dark:border-stone-800 rounded-xl text-xs font-semibold focus:border-emerald-500 focus:outline-none text-stone-900 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600"
+                                  className="w-full bg-stone-100/50 dark:bg-stone-950/40 pl-10 p-3 border-2 border-stone-200/80 dark:border-stone-800 rounded-xl text-xs font-semibold focus:border-emerald-500 focus:outline-none text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-600"
                                 />
                               </div>
                             </div>
                           )}
 
                           <div>
-                            <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1 block">Alamat Surel (Email)</label>
+                            <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1 block">Alamat Surel (Email)</label>
                             <div className="relative">
                               <Mail className="absolute left-3.5 top-3 text-stone-500 dark:text-stone-400 size-4" />
                               <input
@@ -584,13 +584,13 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
                                 placeholder="nama@email.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full bg-stone-100/50 dark:bg-stone-950/40 pl-10 p-3 border-2 border-stone-200/80 dark:border-stone-800 rounded-xl text-xs font-semibold focus:border-emerald-500 focus:outline-none text-stone-900 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600"
+                                className="w-full bg-stone-100/50 dark:bg-stone-950/40 pl-10 p-3 border-2 border-stone-200/80 dark:border-stone-800 rounded-xl text-xs font-semibold focus:border-emerald-500 focus:outline-none text-stone-900 dark:text-stone-100"
                               />
                             </div>
                           </div>
 
                           <div>
-                            <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1 block">Kata Sandi</label>
+                            <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1 block">Kata Sandi</label>
                             <div className="relative">
                               <Lock className="absolute left-3.5 top-3 text-stone-500 dark:text-stone-400 size-4" />
                               <input
@@ -600,14 +600,14 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full bg-stone-100/50 dark:bg-stone-950/40 pl-10 p-3 border-2 border-stone-200/80 dark:border-stone-800 rounded-xl text-xs font-semibold focus:border-emerald-500 focus:outline-none text-stone-900 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600"
+                                className="w-full bg-stone-100/50 dark:bg-stone-950/40 pl-10 p-3 border-2 border-stone-200/80 dark:border-stone-800 rounded-xl text-xs font-semibold focus:border-emerald-500 focus:outline-none text-stone-900 dark:text-stone-100"
                               />
                             </div>
                           </div>
 
                           {authMode === 'register' && (
                             <div>
-                              <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5 block">Pilih Avatar Karakter</label>
+                              <label className="text-[9px] font-black uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5 block">Pilih Avatar Karakter</label>
                               <div className="grid grid-cols-8 gap-1.5 bg-stone-100/40 dark:bg-stone-950/40 p-2 rounded-xl border border-stone-300/50 dark:border-stone-800/60">
                                 {avatars.map((av) => (
                                   <button
@@ -617,7 +617,7 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
                                     className={`size-8 rounded-lg text-sm flex items-center justify-center transition border ${
                                       avatar === av 
                                         ? 'bg-emerald-100 border-emerald-500 text-white scale-110 shadow-xs' 
-                                        : 'bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-300'
+                                        : 'bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200'
                                     }`}
                                   >
                                     {av}
@@ -663,7 +663,7 @@ export default function IntroSplash({ authToken, currentUser, onAuthSuccess, onC
 
           {/* Persistent Immersive Footer Info */}
           <div className="p-6 safe-bottom flex flex-col items-center gap-4 z-10 w-full max-w-lg mx-auto">
-            <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-widest font-black text-stone-400 dark:text-stone-600 select-none">
+            <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-widest font-black text-stone-400 dark:text-stone-400 select-none">
               <Volume2 size={11} className="text-emerald-500" />
               <span>Gunakan audio untuk pengalaman maksimal</span>
             </div>

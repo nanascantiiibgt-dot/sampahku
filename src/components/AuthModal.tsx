@@ -252,22 +252,22 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
           </div>
           <button
             onClick={() => { playCutePop(); onClose(); }}
-            className="p-1 px-2.5 rounded-lg bg-stone-200/60 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-205 transition-colors duration-200"
+            className="p-1 px-2.5 rounded-lg bg-stone-200/60 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 dark:text-stone-300 hover:text-stone-700 dark:hover:text-stone-200 transition-colors duration-200"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 sm:p-8 flex-1 select-none overflow-y-auto max-h-[70vh] bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 transition-colors duration-250">
+        <div className="p-6 sm:p-8 flex-1 select-none overflow-y-auto max-h-[70vh] bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-200 transition-colors duration-250">
           {alertMsg && (
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               className={`p-4 rounded-2xl mb-6 flex gap-3 text-xs leading-normal font-sans border transition-colors duration-200 ${
                 alertMsg.type === 'success' 
-                  ? 'bg-green-50 dark:bg-green-950/30 text-green-800 dark:text-green-300 border-green-200 dark:border-green-900/50' 
-                  : 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-900/50'
+                  ? 'bg-green-50 dark:bg-green-50 text-green-800 dark:text-green-800 border-green-200 dark:border-green-200' 
+                  : 'bg-rose-50 dark:bg-rose-50 text-rose-800 dark:text-rose-800 border-rose-200 dark:border-rose-200'
               }`}
             >
               {alertMsg.type === 'success' ? (
@@ -287,14 +287,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                     Nama Panggung (Username)
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3.5 top-3.5 text-stone-500 dark:text-stone-400 size-4" />
+                    <User className="absolute left-3.5 top-3.5 text-stone-500 dark:text-stone-300 size-4" />
                     <input
                       type="text"
                       required
                       placeholder="Masukkan nama panggung"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      className="w-full bg-stone-50 dark:bg-stone-800 pl-11 p-3.5 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-white"
+                      className="w-full bg-stone-50 dark:bg-stone-800 pl-11 p-3.5 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-stone-100"
                     />
                   </div>
                 </div>
@@ -328,14 +328,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                 Alamat Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3.5 text-stone-500 dark:text-stone-400 size-4" />
+                <Mail className="absolute left-3.5 top-3.5 text-stone-500 dark:text-stone-300 size-4" />
                 <input
                   type="email"
                   required
                   placeholder="name@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-stone-50 dark:bg-stone-800 pl-11 p-3.5 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-white"
+                  className="w-full bg-stone-50 dark:bg-stone-800 pl-11 p-3.5 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-stone-100"
                 />
               </div>
             </div>
@@ -350,7 +350,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                 )}
               </label>
               <div className="relative group">
-                <Lock className="absolute left-3.5 top-3.5 text-stone-500 dark:text-stone-400 size-4 transition-colors group-focus-within:text-emerald-500" />
+                <Lock className="absolute left-3.5 top-3.5 text-stone-500 dark:text-stone-300 size-4 transition-colors group-focus-within:text-emerald-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
@@ -358,12 +358,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                   placeholder={mode === 'forgot' ? "Masukkan sandi baru" : "••••••••"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-stone-50 dark:bg-stone-800 pl-11 pr-11 p-3.5 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-white transition-all shadow-sm focus:shadow-md"
+                  className="w-full bg-stone-50 dark:bg-stone-800 pl-11 pr-11 p-3.5 border-2 border-stone-200 dark:border-stone-700 hover:border-emerald-300 focus:border-emerald-500 focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-stone-100 transition-all shadow-sm focus:shadow-md"
                 />
                 <button
                   type="button"
                   onClick={() => { playCutePop(); setShowPassword(!showPassword); }}
-                  className="absolute right-3.5 top-3.5 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition-colors p-0.5 rounded-lg"
+                  className="absolute right-3.5 top-3.5 text-stone-400 hover:text-stone-600 dark:hover:text-stone-600 transition-colors p-0.5 rounded-lg"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -401,19 +401,19 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                   )}
                 </label>
                 <div className="relative group">
-                  <CheckCircle className={`absolute left-3.5 top-3.5 size-4 transition-colors ${showMatchFeedback ? (passwordsMatch ? 'text-emerald-500' : 'text-rose-500') : 'text-stone-500 dark:text-stone-400'}`} />
+                  <CheckCircle className={`absolute left-3.5 top-3.5 size-4 transition-colors ${showMatchFeedback ? (passwordsMatch ? 'text-emerald-500' : 'text-rose-500') : 'text-stone-500 dark:text-stone-300'}`} />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     required
                     placeholder="Wajib sama dengan atas"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`w-full bg-stone-50 dark:bg-stone-800 pl-11 pr-11 p-3.5 border-2 ${showMatchFeedback ? (passwordsMatch ? 'border-emerald-500/50 hover:border-emerald-500' : 'border-rose-500/50 hover:border-rose-500') : 'border-stone-200 dark:border-stone-700 hover:border-emerald-300'} focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-white transition-all shadow-sm focus:shadow-md`}
+                    className={`w-full bg-stone-50 dark:bg-stone-800 pl-11 pr-11 p-3.5 border-2 ${showMatchFeedback ? (passwordsMatch ? 'border-emerald-500/50 hover:border-emerald-500' : 'border-rose-500/50 hover:border-rose-500') : 'border-stone-200 dark:border-stone-700 hover:border-emerald-300'} focus:outline-none rounded-2xl text-xs font-semibold text-stone-900 dark:text-stone-100 transition-all shadow-sm focus:shadow-md`}
                   />
                   <button
                     type="button"
                     onClick={() => { playCutePop(); setShowConfirmPassword(!showConfirmPassword); }}
-                    className="absolute right-3.5 top-3.5 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition-colors p-0.5 rounded-lg"
+                    className="absolute right-3.5 top-3.5 text-stone-400 hover:text-stone-600 dark:hover:text-stone-600 transition-colors p-0.5 rounded-lg"
                   >
                     {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -437,7 +437,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
           <div className="my-5 flex flex-col items-center gap-4 select-none">
             <div className="flex items-center gap-2 w-full">
               <div className="flex-1 h-px bg-stone-200 dark:bg-stone-800" />
-              <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-2">ATAU LOGIN VIA</span>
+              <span className="text-[10px] font-bold text-stone-500 dark:text-stone-300 uppercase tracking-widest px-2">ATAU LOGIN VIA</span>
               <div className="flex-1 h-px bg-stone-200 dark:bg-stone-800" />
             </div>
             
@@ -455,12 +455,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.36 8.5l4.02 3.18c.93-2.8 3.54-4.93 6.62-4.93z" />
                   </svg>
                </div>
-               <span className="text-[11px] font-black uppercase text-stone-700 dark:text-stone-300">Masuk dengan Google</span>
+               <span className="text-[11px] font-black uppercase text-stone-700 dark:text-stone-200">Masuk dengan Google</span>
             </button>
           </div>
 
           {/* Alternate switch links */}
-          <div className="mt-8 text-center text-xs text-stone-600 dark:text-stone-400 flex flex-col gap-2.5 font-semibold">
+          <div className="mt-8 text-center text-xs text-stone-600 dark:text-stone-300 flex flex-col gap-2.5 font-semibold">
             {mode === 'login' ? (
               <>
                 <div>
@@ -471,7 +471,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
                 </div>
                 <div>
                   Lupa sandi Anda?{' '}
-                  <button onClick={() => { playCutePop(); setMode('forgot'); }} className="text-stone-600 dark:text-stone-400 hover:underline font-black cursor-pointer">
+                  <button onClick={() => { playCutePop(); setMode('forgot'); }} className="text-stone-600 dark:text-stone-300 hover:underline font-black cursor-pointer">
                     Lupa Password
                   </button>
                 </div>

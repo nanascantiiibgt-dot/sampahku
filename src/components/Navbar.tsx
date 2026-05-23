@@ -256,11 +256,11 @@ export default function Navbar({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0.9 }}
               transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-              className="fixed top-0 right-0 bottom-0 h-full w-[82vw] max-w-[320px] bg-white dark:bg-stone-900 text-slate-800 dark:text-slate-100 z-55 shadow-2xl border-l border-slate-200/50 dark:border-stone-800/60 backdrop-blur-2xl flex flex-col justify-between p-5 pointer-events-auto xs:p-6 overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 h-full w-[82vw] max-w-[320px] bg-white dark:bg-stone-900 text-slate-800 dark:text-stone-100 z-55 shadow-2xl border-l border-slate-200/50 dark:border-stone-800/50 backdrop-blur-2xl flex flex-col justify-between p-5 pointer-events-auto xs:p-6 overflow-y-auto"
             >
               {/* Header section */}
               <div className="flex flex-col flex-1">
-                <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-stone-800/80 mb-5">
+                <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-stone-800 mb-5">
                   <div 
                     className="flex items-center gap-2 cursor-pointer select-none"
                     onClick={() => { handleMenuClick('hero'); setMobileMenuOpen(false); }}
@@ -272,7 +272,7 @@ export default function Navbar({
                       <span className="font-display font-black text-sm tracking-tight text-[var(--primary-dark)] dark:text-emerald-400 leading-none">
                         SampahKu
                       </span>
-                      <span className="text-[8px] font-bold text-[var(--primary)] tracking-wider leading-none mt-0.5 uppercase">
+                      <span className="text-[8px] font-bold text-[var(--primary)] dark:text-emerald-500 tracking-wider leading-none mt-0.5 uppercase">
                         Eco Education
                       </span>
                     </div>
@@ -282,23 +282,23 @@ export default function Navbar({
                     whileHover={{ scale: 1.12, rotate: 90 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={() => { playCutePop(); setMobileMenuOpen(false); }}
-                    className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 text-slate-400 dark:text-slate-500 hover:text-red-500 transition-colors"
+                    className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-stone-800 text-slate-400 dark:text-stone-300 hover:text-red-500 transition-colors"
                   >
                     <X size={18} />
                   </motion.button>
                 </div>
 
                 {/* Score Info Badge */}
-                <div className="bg-emerald-500/5 dark:bg-emerald-400/5 rounded-2xl p-4 border border-emerald-500/15 dark:border-emerald-400/10 flex items-center justify-between mb-4.5">
+                <div className="bg-emerald-500/5 dark:bg-emerald-950/20 rounded-2xl p-4 border border-emerald-500/15 dark:border-emerald-900/45 flex items-center justify-between mb-4.5">
                   <div className="flex flex-col">
-                    <span className="text-[9px] font-extrabold tracking-wider text-emerald-600 dark:text-emerald-400/80 uppercase">
+                    <span className="text-[9px] font-extrabold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">
                       Koin Terkumpul
                     </span>
-                    <span className="font-display font-black text-sm text-emerald-800 dark:text-emerald-300 flex items-center gap-1 mt-1">
-                      🌿 {score} <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">Daun</span>
+                    <span className="font-display font-black text-sm text-emerald-800 dark:text-stone-100 flex items-center gap-1 mt-1">
+                      🌿 {score} <span className="text-[10px] font-semibold text-slate-400 dark:text-stone-400">Daun</span>
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 bg-emerald-500/10 dark:bg-emerald-450/10 px-2 py-0.5 rounded-lg border border-emerald-500/15">
+                  <div className="flex items-center gap-1 bg-emerald-500/10 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-500/15 dark:border-emerald-900/40">
                     <Sparkles size={11} className="text-emerald-500" />
                     <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                       LVL {currentUser ? currentUser.level : 1}
@@ -307,7 +307,7 @@ export default function Navbar({
                 </div>
 
                 {/* Navigation items list */}
-                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 dark:text-slate-500 block mb-2 pl-2">
+                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 dark:text-stone-400 block mb-2 pl-2">
                   Navigasi Menu
                 </span>
 
@@ -324,19 +324,19 @@ export default function Navbar({
                         onClick={() => handleMenuClick(item.id)}
                         className={`flex items-center justify-between w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-left transition-all duration-200 relative border cursor-pointer ${
                           isSelected 
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-450 border-emerald-500/15 font-bold' 
-                            : 'bg-transparent text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-white/5 hover:text-emerald-500 dark:hover:text-emerald-400'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/15 dark:border-emerald-900/30 font-bold' 
+                            : 'bg-transparent text-slate-600 dark:text-stone-300 border-transparent hover:bg-slate-50 dark:hover:bg-stone-800/40 hover:text-emerald-500 dark:hover:text-emerald-400'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <div className={`p-1.5 rounded-lg transition-colors ${
                             isSelected 
-                              ? 'bg-emerald-500/20 text-emerald-500' 
-                              : 'bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-400'
+                              ? 'bg-emerald-500/20 text-emerald-500 dark:text-emerald-400' 
+                              : 'bg-slate-100 dark:bg-stone-800 text-slate-400 dark:text-stone-300'
                           }`}>
                             <Icon size={15} />
                           </div>
-                          <span className="tracking-tight text-slate-700 dark:text-slate-250">{item.label}</span>
+                          <span className="tracking-tight text-slate-700 dark:text-stone-200">{item.label}</span>
                         </div>
                         <ChevronRight size={14} className={`opacity-40 transition-transform ${isSelected ? 'translate-x-0.5 text-emerald-500 dark:text-emerald-400' : 'text-slate-400'}`} />
                       </motion.button>
@@ -357,17 +357,17 @@ export default function Navbar({
                 </div>
 
                 {/* Preferences inside mobile drawer */}
-                <div className="border-t border-slate-100 pt-4 mt-5">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 block mb-2.5 pl-2">
+                <div className="border-t border-slate-100 dark:border-stone-800 pt-4 mt-5">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 dark:text-stone-400 block mb-2.5 pl-2">
                     Preferensi Sesi
                   </span>
                   <div className="w-full">
                     <button
                       onClick={handleToggleSound}
-                      className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-150 hover:border-emerald-500/20 text-slate-500 hover:text-emerald-500 transition-all select-none cursor-pointer text-center relative w-full"
+                      className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-stone-800 border border-slate-150 dark:border-stone-700 hover:border-emerald-500/20 text-slate-500 dark:text-stone-300 hover:text-emerald-500 dark:hover:text-emerald-450 transition-all select-none cursor-pointer text-center relative w-full"
                     >
-                      {soundOn ? <Volume2 size={16} className="text-emerald-500" /> : <VolumeX size={16} />}
-                      <span className="text-[10px] font-bold text-slate-600">
+                      {soundOn ? <Volume2 size={16} className="text-emerald-500" /> : <VolumeX size={16} className="dark:text-stone-300" />}
+                      <span className="text-[10px] font-bold text-slate-600 dark:text-stone-200">
                         {soundOn ? 'Efek Suara Aktif' : 'Efek Suara Senyap'}
                       </span>
                     </button>
@@ -376,39 +376,39 @@ export default function Navbar({
               </div>
 
               {/* Bottom login status action area */}
-              <div className="border-t border-slate-100 dark:border-stone-800/80 pt-4 mt-5">
+              <div className="border-t border-slate-100 dark:border-stone-800 pt-4 mt-5">
                 {currentUser ? (
                   <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center gap-3 bg-slate-50 dark:bg-black/20 p-2.5 rounded-2xl border border-slate-100 dark:border-stone-800">
-                      <div className="bg-emerald-500/10 dark:bg-emerald-500/20 p-1 rounded-xl border border-emerald-500/15 shadow-inner">
+                    <div className="flex items-center gap-3 bg-slate-50 dark:bg-stone-950 p-2.5 rounded-2xl border border-slate-100 dark:border-stone-800">
+                      <div className="bg-emerald-500/10 dark:bg-emerald-950/20 p-1 rounded-xl border border-emerald-500/15 dark:border-emerald-900/30 shadow-inner">
                         <UserAvatar avatar={currentUser.avatar} size="custom" className="text-xl w-8 h-8" />
                       </div>
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-display font-black text-xs text-slate-700 dark:text-slate-100 truncate">
+                        <span className="font-display font-black text-xs text-slate-700 dark:text-stone-100 truncate">
                           {currentUser.username}
                         </span>
-                        <span className="text-[9px] font-semibold text-slate-400 dark:text-slate-500 truncate mt-0.5">
+                        <span className="text-[9px] font-semibold text-slate-400 dark:text-stone-400 truncate mt-0.5">
                           Lvl {currentUser.level} • {currentUser.email}
                         </span>
                       </div>
                     </div>
                     <button
                       onClick={() => { playCutePop(); onOpenDashboard(); setMobileMenuOpen(false); }}
-                      className="w-full flex items-center justify-center gap-2 bg-emerald-650 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 text-white font-display font-extrabold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl cursor-pointer active:scale-98 transition-all"
+                      className="w-full flex items-center justify-center gap-2 bg-emerald-650 dark:bg-emerald-600 hover:bg-emerald-550 text-white font-display font-extrabold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl cursor-pointer active:scale-98 transition-all"
                     >
                       <span>Dashboard Pejuang</span>
                     </button>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <div className="bg-emerald-500/[0.03] p-2.5 rounded-xl border border-emerald-500/10 text-center">
-                      <p className="text-[10px] text-slate-400 dark:text-slate-400 font-medium">
+                    <div className="bg-emerald-500/[0.03] dark:bg-emerald-950/10 p-2.5 rounded-xl border border-emerald-500/10 dark:border-emerald-900/35 text-center">
+                      <p className="text-[10px] text-slate-400 dark:text-stone-300 font-medium">
                         Simpan riwayat koin & raih sertifikat pahlawan sampah Anda.
                       </p>
                     </div>
                     <button
                       onClick={() => { playCutePop(); onOpenAuth(); setMobileMenuOpen(false); }}
-                      className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-stone-800 hover:bg-slate-800 text-slate-100 dark:text-slate-100 font-display font-extrabold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl cursor-pointer shadow-xs border border-slate-800/80 dark:border-stone-700/80 transition-all animate-pulse"
+                      className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-stone-800 hover:bg-slate-800 text-slate-100 dark:text-stone-100 font-display font-extrabold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl cursor-pointer shadow-xs border border-slate-800/80 dark:border-stone-700/80 transition-all animate-pulse"
                     >
                       <LogIn size={13} className="text-emerald-500" />
                       <span>Masuk atau Daftar</span>
@@ -417,7 +417,7 @@ export default function Navbar({
                 )}
                 
                 <div className="text-center mt-3.5">
-                  <span className="text-[8px] tracking-widest uppercase font-mono text-slate-400/80 dark:text-slate-500">
+                  <span className="text-[8px] tracking-widest uppercase font-mono text-slate-400/80 dark:text-stone-500">
                     SampahKu • Versi 1.4.0
                   </span>
                 </div>

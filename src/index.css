@@ -5,47 +5,47 @@
    GLOBAL MINT & FOREST GREEN ECO VARIABLE PALETTE
    ========================================================== */
 :root {
-  --bg-app: #f5f7f5;            /* Premium milk white/light sand background */
-  --bg-panel: rgba(255, 255, 255, 0.82); /* Glassmorphism translucent white panels */
-  --bg-panel-secondary: #eef2ef;/* Smooth light sage gray inset areas */
+  --bg-app: #F8F8F4;            /* Primary Eco background color */
+  --bg-panel: #FFFFFF;          /* Pure white cards */
+  --bg-panel-secondary: #F1F1EB;/* Soft gray-beige inset areas */
   
-  --primary: #10B981;           /* Modern emerald mint color */
-  --primary-dark: #059669;      /* Eco green primary accent */
-  --primary-dark-deep: #047857; /* Rich forest green */
-  --primary-light: rgba(16, 185, 129, 0.05); /* Transparent shimmering mint overlay */
-  --primary-light-border: rgba(16, 185, 129, 0.12);
-  --primary-light-border-active: rgba(16, 185, 129, 0.25);
-  --primary-active: #10B981;
-  --primary-border: rgba(16, 185, 129, 0.1);
-  --bg-app-dark: #eef2ef;
+  --primary: #18C47D;           /* Vibrant premium eco-primary accent */
+  --primary-dark: #14A368;      /* Slightly darker for hover states */
+  --primary-dark-deep: #0F7F50; /* Deep rich forest green */
+  --primary-light: rgba(24, 196, 125, 0.05); /* Transparent shimmering mint overlay */
+  --primary-light-border: rgba(24, 196, 125, 0.12);
+  --primary-light-border-active: rgba(24, 196, 125, 0.25);
+  --primary-active: #18C47D;
+  --primary-border: rgba(24, 196, 125, 0.1);
+  --bg-app-dark: #F8F8F4;
 
-  --text-main: #111827;         /* Very clean charcoal black for high contrast readability */
-  --text-body: #374151;         /* Deep gray body readable text */
-  --text-muted: #6b7280;        /* Sleek startup gray for labels & subtitles */
-  --border-color: rgba(0, 0, 0, 0.06); /* Sophisticated, ultra thin boundary lines */
-  --border-focus: #10B981;
+  --text-main: #111111;         /* Ultra deep charcoal/black for primary titles */
+  --text-body: #333333;         /* Very readable charcoal gray for body text */
+  --text-muted: #555555;        /* Soft but clear startup gray for subtitles */
+  --border-color: #E5E5E5;      /* Crisp border styling */
+  --border-focus: #18C47D;
 }
 
 .dark {
-  --bg-app: #f5f7f5;            /* Unified to Light Eco Mode to remove dark mode backgrounds */
-  --bg-panel: rgba(255, 255, 255, 0.85); 
-  --bg-panel-secondary: #eef2ef;
+  --bg-app: #F8F8F4;            /* Fully unified to light eco mode to kill mismatched dark modes */
+  --bg-panel: #FFFFFF; 
+  --bg-panel-secondary: #F1F1EB;
   
-  --primary: #10B981;           
-  --primary-dark: #059669;      
-  --primary-dark-deep: #047857;
-  --primary-light: rgba(16, 185, 129, 0.05);
-  --primary-light-border: rgba(16, 185, 129, 0.12);
-  --primary-light-border-active: rgba(16, 185, 129, 0.25);
-  --primary-active: #10B981;
-  --primary-border: rgba(16, 185, 129, 0.1);
-  --bg-app-dark: #eef2ef;
+  --primary: #18C47D;           
+  --primary-dark: #14A368;      
+  --primary-dark-deep: #0F7F50;
+  --primary-light: rgba(24, 196, 125, 0.05);
+  --primary-light-border: rgba(24, 196, 125, 0.12);
+  --primary-light-border-active: rgba(24, 196, 125, 0.25);
+  --primary-active: #18C47D;
+  --primary-border: rgba(24, 196, 125, 0.1);
+  --bg-app-dark: #F8F8F4;
   
-  --text-main: #111827;         
-  --text-body: #374151;         
-  --text-muted: #6b7280;        
-  --border-color: rgba(0, 0, 0, 0.06);
-  --border-focus: #10B981;
+  --text-main: #111111;         
+  --text-body: #333333;         
+  --text-muted: #555555;        
+  --border-color: #E5E5E5;
+  --border-focus: #18C47D;
 }
 
 /* ==========================================================
@@ -684,4 +684,42 @@ svg, path,
   background-color: transparent !important;
   background-image: none !important;
 }
+
+/* ==========================================================
+   HIGH LEGIBILITY & CONTRAST RE-MAPPING FOR MUTED/FAINT TEXTS
+   Guarantees no elements look faint or blurry (samar-samar)
+   ========================================================== */
+.text-stone-400,
+.text-slate-400,
+.text-gray-400,
+.text-zinc-400,
+.text-neutral-400,
+.text-stone-450 {
+  color: #57534e !important; /* High contrast warm charcoal/stone gray */
+}
+
+.text-stone-500,
+.text-slate-500,
+.text-gray-500,
+.text-zinc-500,
+.text-neutral-500 {
+  color: #374151 !important; /* Deep charcoal for heavy readability */
+}
+
+.text-stone-300,
+.text-slate-300,
+.text-gray-300,
+.text-zinc-300,
+.text-neutral-300,
+.text-stone-350 {
+  color: #6b7280 !important; /* Readable dark-gray */
+}
+
+/* Smooth out text rendering so characters are extremely crisp and defined */
+p, span, h1, h2, h3, h4, h5, h6, label, td, th, li, input, textarea {
+  text-rendering: optimizeLegibility !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
 

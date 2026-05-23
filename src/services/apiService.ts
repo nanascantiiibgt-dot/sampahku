@@ -272,12 +272,23 @@ export async function analyzeImageWithAiInDb(token: string | null | undefined, i
     headers,
     body: JSON.stringify({ image })
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || "Gagal melakukan analisis AI.");
+
+  const responseText = await res.text();
+  let data: any;
+  try {
+    data = JSON.parse(responseText);
+  } catch (parseErr) {
+    console.error("[Scanner API] Server responded with invalid JSON format. HTML snippet:", responseText.slice(0, 300));
+    throw new Error("Layanan AI sedang sibuk atau konfigurasi kunci API belum lengkap. Mengaktifkan sistem sensor cadangan offline...");
+  }
+
+  if (!res.ok) {
+    throw new Error(data?.message || "Gagal melakukan analisis gambar dengan AI.");
+  }
   
   if (data && typeof data === "object") {
     if (data.success === false) {
-      throw new Error(data.message || "Gagal melakukan analisis AI.");
+      throw new Error(data.message || "Gagal melakukan analisis gambar dengan AI.");
     }
     if (data.success === true && data.result) {
       return data.result;

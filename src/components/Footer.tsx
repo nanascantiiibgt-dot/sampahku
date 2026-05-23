@@ -47,7 +47,7 @@ export default function Footer() {
               </span>
             </div>
             
-            <p className="text-stone-500 dark:text-stone-400 text-sm leading-relaxed max-w-sm mb-6">
+            <p className="text-stone-500 dark:text-stone-300 text-sm leading-relaxed max-w-sm mb-6">
               Mendidik masyarakat secara taktis, seru, bertenaga AI Gemini, dan mengutamakan gamifikasi untuk memilah dan mensirkulasikan kembali sisa konsumsi rumah tangga demi kelestarian bumi nusantara.
             </p>
             
@@ -61,10 +61,10 @@ export default function Footer() {
           {/* Core Footer Link columns */}
           <div className="lg:col-span-3 grid grid-cols-2 gap-6 text-left">
             <div>
-              <h4 className="font-display font-bold text-xs uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-4 select-none">
+              <h4 className="font-display font-bold text-xs uppercase tracking-wider text-stone-400 dark:text-stone-300 mb-4 select-none">
                 JELAJAHI
               </h4>
-              <ul className="flex flex-col gap-2.5 text-xs font-semibold text-stone-500">
+              <ul className="flex flex-col gap-2.5 text-xs font-semibold text-stone-500 dark:text-stone-300">
                 <li>
                   <motion.a 
                     whileHover={{ scale: 1.05, x: 2, color: "#10b981" }} 
@@ -113,10 +113,10 @@ export default function Footer() {
               </ul>
             </div>
             <div>
-              <h4 className="font-display font-bold text-xs uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-4 select-none">
+              <h4 className="font-display font-bold text-xs uppercase tracking-wider text-stone-400 dark:text-stone-300 mb-4 select-none">
                 KEMITRAAN
               </h4>
-              <ul className="flex flex-col gap-2.5 text-xs font-semibold text-stone-500">
+              <ul className="flex flex-col gap-2.5 text-xs font-semibold text-stone-500 dark:text-stone-300">
                 <li>
                   <motion.a 
                     whileHover={{ scale: 1.05, x: 2, color: "#10b981" }} 
@@ -163,7 +163,7 @@ export default function Footer() {
               <Mail size={14} />
               <span>BERLANGGANAN PETUNJUK BULANAN</span>
             </h4>
-            <p className="text-xs text-stone-500 dark:text-stone-400 leading-normal mb-4">
+            <p className="text-xs text-stone-500 dark:text-stone-300 leading-normal mb-4">
               Dapatkan modul taktis pengomposan mandiri, mitos plastik, dan kupon upcycle eksklusif langsung ke surel Anda bebas biaya iklan.
             </p>
  
@@ -175,7 +175,7 @@ export default function Footer() {
                   placeholder="Ketik surel Anda..."
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-4 py-3 focus:outline-none focus:border-emerald-500 rounded-xl text-xs font-semibold font-sans placeholder-stone-400 dark:text-stone-200"
+                  className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 px-4 py-3 focus:outline-none focus:border-emerald-500 rounded-xl text-xs font-semibold font-sans placeholder-stone-400 dark:text-stone-100"
                 />
                 <motion.button
                   whileHover={{ scale: 1.05, boxShadow: "0 0 15px rgba(16,185,129,0.3)" }}
@@ -197,14 +197,14 @@ export default function Footer() {
 
         {/* Bottom copyright row */}
         <div className="flex flex-col sm:flex-row items-center justify-between pt-8 gap-4">
-          <span className="text-xs text-stone-400">
+          <span className="text-xs text-stone-400 dark:text-stone-350">
             © {new Date().getFullYear()} <strong>SampahKu</strong>. Hak Cipta Dilindungi Undang-Undang.
           </span>
           
           {/* Scroll to Top Circle button */}
           <button
             onClick={scrollToTop}
-            className="group flex items-center gap-1.5 text-xs font-bold text-stone-400 hover:text-emerald-600 transition-colors cursor-pointer"
+            className="group flex items-center gap-1.5 text-xs font-bold text-stone-400 dark:text-stone-350 hover:text-emerald-600 dark:hover:text-emerald-450 transition-colors cursor-pointer"
           >
             <span>Kembali ke Atas</span>
             <ArrowUpCircle size={18} className="group-hover:-translate-y-1 transition-transform" />

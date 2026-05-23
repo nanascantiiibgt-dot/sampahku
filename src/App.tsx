@@ -667,7 +667,7 @@ export default function App() {
               </div>
               
               <div className="flex-1 min-w-0 pr-1">
-                <h4 className="font-sans font-bold text-xs text-stone-800 dark:text-stone-100 leading-none mb-1">
+                <h4 className="font-sans font-bold text-xs text-stone-800 dark:text-stone-800 leading-none mb-1">
                   {toast.title}
                 </h4>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400 font-sans leading-relaxed truncate-2-lines">
@@ -708,7 +708,7 @@ export default function App() {
                   <Sparkles size={20} className="animate-pulse" />
                 </div>
                 <div>
-                  <h4 className="font-display font-extrabold text-sm text-stone-800 dark:text-stone-200 leading-tight">
+                  <h4 className="font-display font-extrabold text-sm text-stone-800 dark:text-stone-800 leading-tight">
                     Pasang Aplikasi SampahKu!
                   </h4>
                   <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 leading-normal">

@@ -1544,7 +1544,7 @@ export default function DashboardModal({
                             <span className="text-2xl sm:text-lg shrink-0">🏆</span>
                             <div className="text-left sm:text-center flex-1 min-w-0">
                               <h5 className="text-[9px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest mt-1">Juara Teratas</h5>
-                              <p className="text-xs font-black text-stone-700 dark:text-stone-200 mt-1 truncate">
+                              <p className="text-xs font-black text-stone-700 dark:text-stone-100 mt-1 truncate">
                                 {friendLeaderboard[0]?.username || "..."}
                               </p>
                               <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">{friendLeaderboard[0]?.xp || 0} XP</p>
@@ -1555,7 +1555,7 @@ export default function DashboardModal({
                             <span className="text-2xl sm:text-lg shrink-0">🔥</span>
                             <div className="text-left sm:text-center flex-1 min-w-0">
                               <h5 className="text-[9px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest mt-1">Konsistensi</h5>
-                              <p className="text-xs font-black text-stone-700 dark:text-stone-200 mt-1 truncate">
+                              <p className="text-xs font-black text-stone-700 dark:text-stone-100 mt-1 truncate">
                                 {[...friendLeaderboard].sort((a,b) => b.streak - a.streak)[0]?.username || "..."}
                               </p>
                               <p className="text-[10px] text-amber-500 font-bold">
@@ -1573,7 +1573,7 @@ export default function DashboardModal({
                                 const rival = userIndex > 0 ? friendLeaderboard[userIndex - 1] : friendLeaderboard[userIndex + 1];
                                 return (
                                   <>
-                                    <p className="text-xs font-black text-stone-700 dark:text-stone-200 mt-1 truncate">{rival?.username || "..."}</p>
+                                    <p className="text-xs font-black text-stone-700 dark:text-stone-100 mt-1 truncate">{rival?.username || "..."}</p>
                                     <p className="text-[10px] text-cyan-600 dark:text-cyan-400 font-bold">{rival?.xp || 0} XP</p>
                                   </>
                                 );

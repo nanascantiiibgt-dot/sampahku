@@ -1,0 +1,18 @@
+{
+  "format": "layers-model",
+  "generatedBy": "keras v2.2.4",
+  "convertedBy": "TensorFlow.js Converter v1.0.1",
+  "modelTopology": {
+    "class_name": "Sequential",
+    "config": {
+      "name": "sequential_1",
+      "layers": []
+    }
+  },
+  "weightsManifest": [
+    {
+      "paths": ["weights.bin"],
+      "weights": []
+    }
+  ]
+}

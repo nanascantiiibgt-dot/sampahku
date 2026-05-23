@@ -127,7 +127,7 @@ export default function Hero({ onStartAction }: HeroProps) {
             {/* Main Catchy Headline */}
             <motion.h1 
               variants={itemVariants}
-              className="font-display font-extrabold text-2xl xs:text-3xl sm:text-5xl lg:text-6xl text-stone-800 dark:text-stone-100 leading-[1.1] mb-3 sm:mb-6 tracking-tight selection:bg-emerald-100"
+              className="font-display font-extrabold text-2xl xs:text-3xl sm:text-5xl lg:text-6xl text-neutral-800 dark:text-neutral-800 leading-[1.1] mb-3 sm:mb-6 tracking-tight selection:bg-emerald-100"
             >
               Smart Waste Education, <br />
               <span className="text-emerald-500 font-black relative px-2 inline-block">
@@ -141,7 +141,7 @@ export default function Hero({ onStartAction }: HeroProps) {
             {/* Clear Professional Subtitle */}
             <motion.p 
               variants={itemVariants}
-              className="text-stone-600 dark:text-stone-300 font-sans text-xs xs:text-sm sm:text-base lg:text-lg leading-relaxed mb-6 sm:mb-8 max-w-xl"
+              className="text-gray-700 dark:text-gray-700 font-sans text-xs xs:text-sm sm:text-base lg:text-lg leading-relaxed mb-6 sm:mb-8 max-w-xl"
             >
               SampahKu adalah platform edukasi interaktif berbasis <strong className="text-emerald-600 dark:text-emerald-400 font-bold">AI</strong> untuk memilah sampah secara bijak. Pelajari konsep 3R, kumpulkan koin reward, dan scan sampah lewat <strong className="text-emerald-600 dark:text-emerald-400 font-bold">AI Scanner Gemini</strong> untuk mengenali kategori secara instan.
             </motion.p>

@@ -1,0 +1,10 @@
+{
+  "modelName": "SampahKu-Teachable-Machine-Model",
+  "labels": ["plastik", "organik", "kertas", "kaca", "logam", "elektronik", "kardus", "baterai"],
+  "imageMetadata": {
+    "targetWidth": 224,
+    "targetHeight": 224
+  },
+  "version": "1.0.0",
+  "author": "SampahKu AI Team"
+}

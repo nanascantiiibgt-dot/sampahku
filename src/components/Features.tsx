@@ -72,11 +72,11 @@ export default function Features({ onStartAction }: FeaturesProps) {
           <span className="text-[10px] sm:text-xs font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider bg-emerald-50 dark:bg-emerald-950/40 py-1 sm:py-1.5 px-3 sm:px-4 rounded-full border border-emerald-100 dark:border-emerald-900/40 animate-pulse-slow">
             Platform Lengkap Edukasi Sampah
           </span>
-          <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-neutral-800 dark:text-neutral-800 mt-3 sm:mt-4 mb-4 sm:mb-6 leading-tight">
+          <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-neutral-800 dark:text-stone-100 mt-3 sm:mt-4 mb-4 sm:mb-6 leading-tight">
             Bagaimana SampahKu <br />
             <span className="text-emerald-500">Membantu Belajar Ekologi?</span>
           </h2>
-          <p className="text-stone-500 font-sans text-xs sm:text-base leading-relaxed">
+          <p className="text-stone-500 dark:text-stone-305 font-sans text-xs sm:text-base leading-relaxed">
             Menyediakan ekosistem kelola lingkungan yang seru, bertenaga AI, dan mengutamakan gamifikasi agar siapa pun bisa paham dasar-dasar pemilahan limbah lingkungan.
           </p>
         </div>
@@ -115,23 +115,23 @@ export default function Features({ onStartAction }: FeaturesProps) {
                     >
                       <Icon size={20} className="stroke-[2.2] sm:size-6" />
                     </motion.div>
-                    <span className="text-[9px] sm:text-[10px] font-extrabold px-2.5 py-0.5 sm:py-1 bg-white dark:bg-stone-800 rounded-full border text-stone-600 dark:text-stone-300 uppercase tracking-wider">
+                    <span className="text-[9px] sm:text-[10px] font-extrabold px-2.5 py-0.5 sm:py-1 bg-white dark:bg-stone-800 rounded-full border text-stone-600 dark:text-stone-100 uppercase tracking-wider">
                       {card.badge}
                     </span>
                   </div>
 
                   {/* Title and description */}
-                  <h3 className="font-display font-extrabold text-lg sm:text-xl text-neutral-800 dark:text-neutral-800 mb-2 sm:mb-3 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                  <h3 className="font-display font-extrabold text-lg sm:text-xl text-neutral-800 dark:text-stone-100 mb-2 sm:mb-3 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                     {card.title}
                   </h3>
-                  <p className="text-stone-500 dark:text-stone-400 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6">
+                  <p className="text-stone-500 dark:text-stone-200 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-6">
                     {card.description}
                   </p>
                 </div>
 
                 {/* Bottom stat line and arrow CTA */}
                 <div className="flex items-center justify-between pt-3 sm:pt-4 border-t border-dashed border-stone-200 dark:border-stone-800 mt-auto">
-                  <span className="text-[10px] sm:text-xs font-extrabold text-stone-400">
+                  <span className="text-[10px] sm:text-xs font-extrabold text-stone-400 dark:text-stone-300">
                     {card.stat}
                   </span>
                   <div className="flex items-center gap-1 text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1.5 transition-transform duration-250">
@@ -152,8 +152,8 @@ export default function Features({ onStartAction }: FeaturesProps) {
               <ShieldCheck size={18} className="sm:size-5" />
             </div>
             <div>
-              <h4 className="font-display font-bold text-neutral-800 dark:text-neutral-800 text-xs sm:text-sm">Privasi AI Aman</h4>
-              <p className="text-[10px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Analisis instan langsung aman.</p>
+              <h4 className="font-display font-bold text-neutral-800 dark:text-stone-100 text-xs sm:text-sm">Privasi AI Aman</h4>
+              <p className="text-[10px] sm:text-xs text-stone-500 dark:text-stone-200 mt-0.5">Analisis instan langsung aman.</p>
             </div>
           </div>
 
@@ -162,8 +162,8 @@ export default function Features({ onStartAction }: FeaturesProps) {
               <Recycle size={18} className="sm:size-5" />
             </div>
             <div>
-              <h4 className="font-display font-bold text-neutral-800 dark:text-neutral-800 text-xs sm:text-sm">Komitmen 3R Sejati</h4>
-              <p className="text-[10px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Fokus pada daur ulang.</p>
+              <h4 className="font-display font-bold text-neutral-800 dark:text-stone-100 text-xs sm:text-sm">Komitmen 3R Sejati</h4>
+              <p className="text-[10px] sm:text-xs text-stone-500 dark:text-stone-200 mt-0.5">Fokus pada daur ulang.</p>
             </div>
           </div>
 
@@ -172,8 +172,8 @@ export default function Features({ onStartAction }: FeaturesProps) {
               <HeartPulse size={18} className="sm:size-5" />
             </div>
             <div>
-              <h4 className="font-display font-bold text-neutral-800 dark:text-neutral-800 text-xs sm:text-sm">Edukasi Bebas Iklan</h4>
-              <p className="text-[10px] sm:text-xs text-stone-500 dark:text-stone-400 mt-0.5">Fokus pelatihan murni.</p>
+              <h4 className="font-display font-bold text-neutral-800 dark:text-stone-100 text-xs sm:text-sm">Edukasi Bebas Iklan</h4>
+              <p className="text-[10px] sm:text-xs text-stone-500 dark:text-stone-200 mt-0.5">Fokus pelatihan murni.</p>
             </div>
           </div>
         </div>
